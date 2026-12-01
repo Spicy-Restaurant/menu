@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- Google tag (gtag.js) -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-C1VL2RTST5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -15,7 +18,6 @@
  <meta property="og:image" content="logo.png">
  <meta property="og:image:width" content="500">
  <meta property="og:image:height" content="500">
- <meta property="og:url" content="https://yourwebsite.com">
  <meta property="og:type" content="website">
 
  <meta name="theme-color" content="#1a0505">
@@ -23,11 +25,11 @@
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
  
  <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <meta name="description" content="اسبايسي | SPICY - مطعم كريبات وبيتزا ووافل وسندوتشات في البدرشين. اطلب أونلاين وتوصيل سريع.">
  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>اسبايسي – البدرشين | Spicy </title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         /* قفل تسريب المساحة يميناً ويساراً */
         html, body {
@@ -277,9 +279,258 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     z-index:9999;
 }
     </style>
+<script>
+/* 🖼️ لو أي صورة (لوجو/سلايدر/عملاق) مش لاقيها المتصفح: نخفيها بدل ما تظهر مكسورة */
+document.addEventListener('error', function (e) {
+  var t = e.target;
+  if (!t || t.tagName !== 'IMG' || t.hasAttribute('onerror')) return;
+  if (t.closest('.logo-box')) {
+    var sp = document.createElement('span'); sp.className = 'logo-fallback'; sp.textContent = 'SPICY';
+    t.replaceWith(sp); return;
+  }
+  var holder = t.closest('.giant-image-holder, .sandwich-img-holder');
+  if (holder) holder.style.display = 'none'; else t.style.display = 'none';
+}, true);
+</script>
+<style id="spicy-polish">
+/* =====================================================================
+   🎨 طبقة التحسين البصري (Spicy Polish)
+   دي آخر ملف تنسيق في الصفحة، فبتغلب على أي تنسيق قديم.
+   لو عايز تغير لون أو حجم، غيّره من المتغيرات اللي تحت دي.
+   ===================================================================== */
+:root{
+  --sp-bg:#150404;          /* خلفية الموقع */
+  --sp-card:#2a0b0b;        /* خلفية الكروت */
+  --sp-gold:#E3B361;        /* الذهبي الأساسي */
+  --sp-gold-2:#f6d28b;      /* ذهبي فاتح */
+  --sp-red:#d32f2f;         /* الأحمر */
+  --sp-text:#F6E6CF;        /* لون الكتابة */
+  --sp-muted:#b9a58c;       /* كتابة هادية */
+  --sp-radius:18px;
+  --sp-font:'Cairo','Segoe UI',Tahoma,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+}
+html{scroll-behavior:smooth;scroll-padding-top:140px;overflow-x:hidden}
+*{font-family:var(--sp-font)!important}
+.fa,.fas,.far,.fab,[class^="fa-"],[class*=" fa-"]{font-family:"Font Awesome 6 Free","Font Awesome 6 Brands"!important}
+.fab{font-family:"Font Awesome 6 Brands"!important}
+body{
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(211,47,47,.22),transparent 60%),
+    radial-gradient(700px 500px at 0% 40%,rgba(227,179,97,.07),transparent 60%),
+    var(--sp-bg)!important;
+  color:var(--sp-text)!important;
+  padding-top:124px!important;
+  padding-bottom:110px!important;
+  -webkit-font-smoothing:antialiased;
+}
+@media(min-width:768px){body{padding-top:132px!important}}
+
+/* ---------- الهيدر ---------- */
+header{
+  position:fixed!important;top:0;left:0;right:0;width:100%!important;
+  background:rgba(18,4,4,.82)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(227,179,97,.35)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.45)!important;
+  padding:0!important;z-index:1000!important;
+}
+header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important;display:flex!important;align-items:center;justify-content:space-between}
+.menu-btn-creative{
+  background:linear-gradient(135deg,#e53935,#b71c1c)!important;border:0!important;
+  padding:9px 16px!important;border-radius:999px!important;font-size:14px!important;gap:8px!important;
+  box-shadow:0 6px 18px rgba(211,47,47,.45)!important;
+}
+.menu-btn-creative .menu-text-hint{color:#fff!important;font-size:14px;font-weight:800}
+.menu-btn-creative:hover{filter:brightness(1.1)}
+@media(max-width:480px){
+  .menu-btn-creative{padding:8px 12px!important}
+  .menu-btn-creative .menu-text-hint{font-size:12px}
+  .menu-btn-creative .creative-arrow{display:none!important}
+}
+.logo-box{display:flex;align-items:center;justify-content:center}
+.logo-box img{height:44px!important;filter:drop-shadow(0 0 10px rgba(211,47,47,.7))}
+.logo-fallback{font-weight:900;font-size:22px;letter-spacing:3px;color:var(--sp-gold);text-shadow:0 0 14px rgba(211,47,47,.8)}
+.logo-fallback::before{content:"🌶️ ";font-size:20px}
+.cart-icon{position:relative;width:44px;height:44px;border-radius:50%;background:rgba(227,179,97,.12);border:1px solid rgba(227,179,97,.4);display:flex!important;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.cart-icon:hover{background:rgba(227,179,97,.25)}
+.cart-icon i{font-size:19px}
+.cart-badge{position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;min-width:20px;height:20px;border-radius:999px;background:var(--sp-red)!important;color:#fff!important;font-size:11px;font-weight:800;align-items:center;justify-content:center;padding:0 5px;border:2px solid #150404}
+
+/* ---------- شريط الأقسام (شيبس) ---------- */
+.sp-chips{display:flex;gap:8px;max-width:1240px;margin:0 auto;padding:6px 16px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sp-chips::-webkit-scrollbar{display:none}
+.sp-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:1px solid rgba(227,179,97,.35);background:rgba(255,255,255,.04);color:var(--sp-text);font-weight:700;font-size:13.5px;cursor:pointer;transition:.2s;white-space:nowrap}
+.sp-chip:hover{background:rgba(227,179,97,.15)}
+.sp-chip.active{background:linear-gradient(135deg,var(--sp-gold-2),var(--sp-gold));color:#2a0b0b;border-color:transparent;box-shadow:0 4px 14px rgba(227,179,97,.35)}
+
+/* ---------- شريط الأخبار المتحرك ---------- */
+.spicy-marquee{height:44px!important;margin:0!important;border-radius:0;border-left:0;border-right:0;border-color:rgba(227,179,97,.25)!important}
+.spicy-track{font-size:14px!important;font-weight:600!important}
+
+/* ---------- الهيرو (أول شاشة) ---------- */
+#dynamic-slider-container{
+  position:relative!important;display:flex!important;max-width:1240px;width:calc(100% - 24px)!important;margin:16px auto 0!important;
+  border-radius:28px;overflow:hidden!important;min-height:400px;
+  border:1px solid rgba(227,179,97,.3);
+  background:
+    radial-gradient(500px 300px at 20% 20%,rgba(211,47,47,.55),transparent 70%),
+    radial-gradient(500px 300px at 90% 90%,rgba(227,179,97,.25),transparent 70%),
+    linear-gradient(135deg,#3b0e0e,#140303)!important;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+#dynamic-slider-container::before{content:"🌶️";position:absolute;font-size:260px;line-height:1;top:-10px;left:-20px;opacity:.07;transform:rotate(-15deg);pointer-events:none}
+#dynamic-slider-container .slideshow-box{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important}
+#dynamic-slider-container .slideshow-box::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,2,2,.96) 8%,rgba(12,2,2,.55) 45%,rgba(12,2,2,.1) 100%)}
+.slider-img{object-fit:cover!important;object-position:50% 60%!important}
+.slide-content-safe{position:relative;z-index:3;padding:26px 22px 30px!important;text-align:center}
+#dynamic-title{font-size:clamp(26px,5vw,52px)!important;font-weight:900!important;line-height:1.25;color:var(--sp-gold)!important;text-shadow:0 4px 24px rgba(0,0,0,.7);display:inline-block}
+#dynamic-desc{font-size:clamp(15px,2.2vw,20px)!important;margin:6px 0 22px!important;color:var(--sp-text)!important;opacity:.95}
+.slide-btns{flex-wrap:wrap}
+.slide-btns a{padding:13px 34px!important;font-size:15px!important;border-radius:999px!important;font-weight:800!important;min-width:150px;transition:.2s;text-align:center}
+.btn-main{background:linear-gradient(135deg,var(--sp-gold-2),var(--sp-gold))!important;color:#2a0b0b!important;box-shadow:0 8px 24px rgba(227,179,97,.4)}
+.btn-sub{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;backdrop-filter:blur(6px)}
+.slide-btns a:hover{transform:translateY(-2px)}
+@media(min-width:900px){
+  #dynamic-slider-container{min-height:500px}
+  .slide-content-safe{text-align:right;padding:40px 56px 48px!important}
+  .slide-btns{justify-content:flex-start!important}
+}
+
+/* ---------- مميزات تحت الهيرو ---------- */
+.sp-perks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:1240px;width:calc(100% - 24px);margin:14px auto 0}
+@media(min-width:768px){.sp-perks{grid-template-columns:repeat(4,1fr)}}
+.sp-perk{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(227,179,97,.18)}
+.sp-perk b{display:block;font-size:13px;color:var(--sp-gold)}
+.sp-perk span{font-size:11.5px;color:var(--sp-muted)}
+.sp-perk .e{font-size:24px}
+
+/* ---------- البحث ---------- */
+.sp-search{max-width:1240px;margin:22px auto 4px;padding:0 14px}
+.sp-search-box{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(227,179,97,.35);border-radius:999px;padding:4px 18px;transition:.2s}
+.sp-search-box:focus-within{border-color:var(--sp-gold);box-shadow:0 0 0 4px rgba(227,179,97,.15)}
+.sp-search-box input{flex:1;background:transparent!important;border:0!important;outline:0;color:var(--sp-text)!important;font-size:16px!important;padding:12px 0!important}
+.sp-search-box input::placeholder{color:var(--sp-muted)}
+.sp-empty{display:none;text-align:center;padding:50px 20px;color:var(--sp-muted);font-size:16px}
+
+/* ---------- الأقسام والكروت ---------- */
+.menu-section{background:transparent!important;max-width:1240px;margin:0 auto;padding:26px 14px 10px!important;min-height:0!important}
+.menu-section>h2,.menu-section .section-header,.menu-section .section-title{
+  display:flex!important;align-items:center;justify-content:center;gap:12px;
+  text-align:center!important;border:0!important;width:auto!important;
+  font-size:clamp(22px,4vw,32px)!important;font-weight:900!important;color:var(--sp-gold)!important;margin:6px 0 26px!important;padding:0!important;
+}
+.menu-section>h2::before,.menu-section>h2::after{content:"";height:2px;width:clamp(24px,8vw,90px);background:linear-gradient(90deg,transparent,var(--sp-gold))}
+.menu-section>h2::after{transform:scaleX(-1)}
+.menu-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;max-width:1240px!important;margin:0 auto!important}
+@media(min-width:640px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}}
+@media(min-width:960px){.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important}}
+@media(min-width:1200px){.menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.card-item{
+  background:linear-gradient(165deg,#361111 0%,#240808 100%)!important;
+  border-radius:var(--sp-radius)!important;padding:14px 12px!important;margin-top:0!important;
+  position:relative;transition:transform .25s,box-shadow .25s,border-color .25s;
+  text-align:center!important;height:100%;
+}
+.card-item:not(.special-card):not(.special-crepe):not(.giant-card):not(.giant-card-red):not(.mix-burger-new){border:1px solid rgba(227,179,97,.22)!important}
+@media(hover:hover){.card-item:hover{transform:translateY(-4px);border-color:rgba(227,179,97,.7)!important;box-shadow:0 14px 30px rgba(0,0,0,.5)}}
+.card-item h3{font-size:15px!important;font-weight:800!important;line-height:1.5;color:var(--sp-text)!important;text-align:center!important;min-height:0!important;margin:4px 0 8px!important;display:block!important}
+.card-item p{text-align:center!important;font-size:12px!important;line-height:1.6;color:var(--sp-muted)!important;background:transparent!important;padding:0!important;min-height:0!important;margin:0 0 10px!important}
+.card-item .item-info{margin-top:6px!important}
+.card-item .price-box{border:0!important;padding-top:0!important}
+.card-item span[style*="font-size: 1.2rem"],.card-item span[style*="font-size: 1.4rem"],.card-item .price-box span:last-child{font-size:20px!important;font-weight:900!important;color:var(--sp-gold)!important}
+.card-item div[style*="font-size: 1.4rem"]{font-size:20px!important}
+.card-item [class*="pz-btn-"],.card-item [class*="size-btn-"]{font-size:12px!important;padding:6px 14px!important;border-radius:999px!important;font-weight:700;min-height:30px}
+.card-item .qty-control,#drinks .card-item>div:last-child{
+  background:rgba(0,0,0,.35)!important;border:1px solid rgba(227,179,97,.2)!important;border-radius:14px!important;padding:5px!important;margin-top:auto!important;
+}
+.card-item .qty-control button,#drinks .card-item>div:last-child button{width:38px!important;height:38px!important;border-radius:11px!important;font-size:20px!important;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:.15s;border:0!important}
+.card-item .qty-control button:active,#drinks .card-item>div:last-child button:active{transform:scale(.88)}
+.card-item .qty-control span,#drinks .card-item>div:last-child span{font-size:18px!important;min-width:24px;text-align:center}
+.card-item .qty-control{margin-top:auto!important}
+.card-item>div:not([class]):has(>span[id^="pz-prc"]),.card-item>div:has(>span[id^="price-"]){margin-bottom:12px!important}
+.sandwich-img-holder,.giant-image-holder{height:110px!important}
+.sandwich-img-holder img,.giant-image-holder img{width:100%;height:100%;object-fit:cover}
+.new-label-red,.new-badge-red,.new-tag-red{z-index:5}
+.sp-note{max-width:1240px;margin:-12px auto 22px;padding:10px 16px;border-radius:14px;text-align:center;font-size:13.5px;font-weight:700;background:rgba(227,179,97,.1);border:1px dashed rgba(227,179,97,.45);color:var(--sp-gold-2)}
+.sp-note.ok{background:rgba(76,175,80,.12);border-color:rgba(76,175,80,.5);color:#8be28f}
+
+/* ---------- القائمة الجانبية ---------- */
+#side-nav{width:min(340px,86vw)!important;background:linear-gradient(180deg,#1f0808,#120404)!important;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
+.side-nav a{border-radius:14px!important}
+.overlay{position:fixed!important;inset:0;background:rgba(5,0,0,.7)!important;backdrop-filter:blur(4px);z-index:9000!important;display:none}
+
+/* ---------- الشريط السفلي ---------- */
+#bottom-cart-bar{
+  left:50%!important;right:auto!important;bottom:14px!important;width:min(560px,calc(100% - 20px));
+  transform:translate(-50%,160%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  border-radius:20px!important;border:1px solid rgba(227,179,97,.55)!important;
+  background:rgba(32,8,8,.92)!important;backdrop-filter:blur(14px);
+  box-shadow:0 14px 40px rgba(0,0,0,.65)!important;padding:10px 14px!important;z-index:1500!important;
+}
+#bottom-cart-bar.active{transform:translate(-50%,0)}
+#bottom-cart-bar button{border-radius:14px!important;padding:12px 22px!important;font-weight:800!important;background:linear-gradient(135deg,var(--sp-gold-2),var(--sp-gold))!important;box-shadow:0 6px 16px rgba(227,179,97,.35)}
+#b-count{border-radius:10px!important;min-width:30px;text-align:center}
+
+/* ---------- السلة ---------- */
+#side-cart{
+  background:linear-gradient(180deg,#1d0707,#110303)!important;max-width:440px!important;width:100%!important;
+  z-index:9500!important;padding:20px 16px 40px!important;border-right:1px solid rgba(227,179,97,.4);
+  box-shadow:12px 0 50px rgba(0,0,0,.7)!important;
+}
+#side-cart h2{font-size:22px!important;font-weight:900!important;color:var(--sp-gold)!important}
+.sp-cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(227,179,97,.18);padding:12px;border-radius:14px;margin-bottom:10px}
+.sp-cart-row .n{font-weight:800;font-size:14px;color:var(--sp-text);line-height:1.5}
+.sp-cart-row .p{font-size:12px;color:var(--sp-muted)}
+.sp-cart-row .c{display:flex;align-items:center;gap:8px}
+.sp-cart-row button{width:32px;height:32px;border-radius:10px;border:0;cursor:pointer;font-size:18px;font-weight:800;background:rgba(255,255,255,.1);color:#fff}
+.sp-cart-row button.plus{background:var(--sp-gold);color:#2a0b0b}
+.sp-cart-row .q{min-width:22px;text-align:center;font-weight:800}
+.sp-empty-cart{text-align:center;color:var(--sp-muted);padding:26px 10px;font-size:15px}
+.sp-summary{margin:14px 0 4px;padding:14px;border-radius:16px;background:rgba(227,179,97,.08);border:1px solid rgba(227,179,97,.3);font-size:14px}
+.sp-summary div{display:flex;justify-content:space-between;padding:4px 0}
+.sp-summary .t{border-top:1px dashed rgba(227,179,97,.4);margin-top:6px;padding-top:10px;font-size:18px;font-weight:900;color:var(--sp-gold)}
+#side-cart input,#side-cart select,#side-cart textarea{
+  font-size:16px!important;background:#200a0a!important;border:1px solid rgba(227,179,97,.28)!important;color:var(--sp-text)!important;
+  border-radius:12px!important;padding:13px 14px!important;outline:0;transition:.2s;
+}
+#side-cart input:focus,#side-cart select:focus,#side-cart textarea:focus{border-color:var(--sp-gold)!important;box-shadow:0 0 0 3px rgba(227,179,97,.18)}
+#side-cart textarea{min-height:76px;resize:vertical}
+#u-location{color:var(--sp-text)!important}
+#side-cart select option{background:#200a0a;color:#F6E6CF}
+#side-cart button[onclick="sendOrder()"]{background:linear-gradient(135deg,#2ee66f,#18a84a)!important;color:#fff!important;border-radius:16px!important;padding:16px!important;box-shadow:0 10px 26px rgba(37,211,102,.35);font-weight:900!important}
+#side-cart button[onclick="getLocation()"]{border-radius:12px!important;min-width:48px;background:var(--sp-gold)!important}
+
+/* ---------- رسائل التنبيه (بدل alert) ---------- */
+.sp-toasts{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}
+.sp-toast{background:rgba(30,8,8,.96);border:1px solid var(--sp-gold);color:var(--sp-text);padding:13px 16px;border-radius:14px;font-weight:700;font-size:14.5px;box-shadow:0 12px 34px rgba(0,0,0,.6);animation:spIn .3s ease;text-align:center;line-height:1.6}
+@keyframes spIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.sp-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px}
+.sp-modal{background:linear-gradient(180deg,#2a0b0b,#170505);border:1px solid var(--sp-gold);border-radius:22px;padding:22px;width:min(400px,100%);box-shadow:0 24px 60px rgba(0,0,0,.7);animation:spIn .25s ease}
+.sp-modal pre{white-space:pre-wrap;font-size:15px;line-height:1.9;color:var(--sp-text);margin:0 0 18px;font-family:inherit!important}
+.sp-modal .row{display:flex;gap:10px}
+.sp-modal button{flex:1;padding:13px;border-radius:14px;border:0;font-weight:800;font-size:15px;cursor:pointer}
+.sp-modal .ok{background:linear-gradient(135deg,#2ee66f,#18a84a);color:#fff}
+.sp-modal .no{background:rgba(255,255,255,.1);color:#fff}
+
+/* ---------- الفوتر ---------- */
+.lux-footer{margin-top:30px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.card-item .item-info h3{padding-top:12px}
+</style>
 </head>
+<!-- ============================================================
+     📄 هيكل الصفحة (من فوق لتحت):
+     1) القائمة الجانبية  2) الهيدر + شريط الأقسام  3) شريط الأخبار  4) الهيرو (أول شاشة)
+     5) المميزات + البحث  6) أقسام المنيو (بيتزا / كريبات / وافل / سندوتشات / مقبلات)
+     7) الشريط السفلي للسلة  8) السلة الجانبية + بيانات العميل  9) الفوتر  10) السكريبتات
+     ============================================================ -->
 <body>
-    <div id="side-nav" class="side-nav" style="direction: rtl; text-align: right; background: #1a0f0a !important; border-left: 3px solid #E3B361 !important; z-index: 9999 !important;">
+    <!-- ============================================================
+     📂 القائمة الجانبية (بتفتح لما تدوس زرار "شوف الاصناف من هنا")
+     كل لينك فيها بينادي filterMenu(اسم القسم)
+     ============================================================ -->
+<div id="side-nav" class="side-nav" style="direction: rtl; text-align: right; background: #1a0f0a !important; border-left: 3px solid #E3B361 !important; z-index: 9999 !important;">
     
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(227, 179, 97, 0.2); margin-bottom: 15px;">
             <h2 style="color: #E3B361; margin: 0; font-size: 22px; font-weight: bold;">قائمة الطعام 🌶️</h2>
@@ -480,6 +731,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         console.log("Slider mode: Single Video - Animation Disabled.");
     });
 </script>
+<!-- ============================================================
+     🧭 الهيدر الثابت فوق: زرار القائمة + اللوجو + أيقونة السلة
+     (شريط الأقسام بيتضاف جواه بالسكريبت اللي في آخر الصفحة)
+     ============================================================ -->
 <header style="position: fixed; top: 0; left: 0; width: 100%; z-index: 999; background: #0f0202;">
     <div class="nav-container" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;">
         
@@ -678,7 +933,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     }
     </style>
     
-    <div class="spicy-marquee-wrapper">
+    <!-- ============================================================
+     📣 شريط الأخبار المتحرك (الكلام اللي بيمشي فوق). عدّل النص من هنا
+     ============================================================ -->
+<div class="spicy-marquee-wrapper">
         <div class="spicy-marquee">
             <div class="spicy-track">
                 
@@ -739,12 +997,16 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         letter-spacing: 0.5px;
     }
 </style>
+<!-- ============================================================
+     🖼️ الهيرو: صور slide1.jpg / slide2.jpg / slide3.jpg بتتقلب كل 3.5 ثانية
+     والنص اللي تحتها بيتغير من المصفوفة data في السكريبت اللي جوه القسم
+     ============================================================ -->
 <section id="dynamic-slider-container" style="position: relative; width: 100%; overflow: hidden; background: #1a0505;">
     
     <div class="slideshow-box" style="width: 100%; height: auto; aspect-ratio: 16 / 9; position: relative; border-radius: 20px; overflow: hidden; margin: 10px; width: calc(100% - 20px);">
-        <img src="slide1.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 1; transition: 1s;">
-        <img src="slide2.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
-        <img src="slide3.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
+        <img src="slide1.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 1; transition: 1s;">
+        <img src="slide2.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
+        <img src="slide3.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
     </div>
 
     <div class="slide-content-safe" style="text-align: center; padding: 20px 10px;">
@@ -755,7 +1017,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         <p id="dynamic-desc" style="color: #F6E6CF; font-size: 16px; margin-bottom: 20px; transition: 0.5s;">أهم مطعم في الجيزة</p>
         
         <div class="slide-btns" style="display: flex; gap: 15px; justify-content: center;">
-            <a href="#offers" class="btn-main" style="background: #E3B361; color: #1a0505; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">المنيو</a>
+            <a href="#menu-start" class="btn-main" style="background: #E3B361; color: #1a0505; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">المنيو</a>
             <a href="tel:01007148685" class="btn-sub" style="border: 1px solid #fff; color: #fff; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">اطلب الآن</a>
         </div>
     </div>
@@ -825,6 +1087,25 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 </section>
  
 
+<!-- ✨ مميزات المطعم (جديد) -->
+<div class="sp-perks">
+  <div class="sp-perk"><div class="e">🚀</div><div><b>توصيل سريع</b><span>لحد باب البيت</span></div></div>
+  <div class="sp-perk"><div class="e">🔥</div><div><b>سخن ومقرمش</b><span>بيوصلك طازة</span></div></div>
+  <div class="sp-perk"><div class="e">⏰</div><div><b>شغالين لحد متأخر</b><span>من 12 ظهراً</span></div></div>
+  <div class="sp-perk"><div class="e">💬</div><div><b>اطلب واتساب</b><span>في ثواني</span></div></div>
+</div>
+<!-- 🔎 البحث في المنيو (جديد) -->
+<div class="sp-search" id="menu-start">
+  <div class="sp-search-box"><i class="fas fa-search" style="color:#E3B361"></i>
+    <input id="menu-search" type="search" placeholder="دوّر على صنف... (كريب، بيتزا، وافل)" autocomplete="off" aria-label="بحث في المنيو">
+  </div>
+</div>
+<div class="sp-empty" id="sp-empty">😕 مفيش صنف بالاسم ده، جرب كلمة تانية</div>
+
+<!-- ============================================================
+     🍕 قسم البيتزا: الأصناف والأسعار في المصفوفة pizzaData جوه السكريبت
+     (sizes = الأحجام والأسعار، price = سعر ثابت، ing = المكونات)
+     ============================================================ -->
 <section id="pizza" class="menu-section pizza" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
 
     <h2 class="section-header" style="text-align: center; color: #E3B361; margin-bottom: 30px; font-size: 28px; font-family: 'Segoe UI', Tahoma, sans-serif;">
@@ -906,6 +1187,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
             const pizzaContainer = document.getElementById('pizza-container');
             const selectedPizzas = {};
+            window.__selPizza = selectedPizzas; // 🔗 بنكشفها عشان عدادات المنيو تتزامن مع السلة
 
             pizzaData.forEach(item => {
                 let sizeSelection = '';
@@ -979,6 +1261,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 </section>
 
 
+<!-- ============================================================
+     🌯 قسم الكريبات: الأصناف والأسعار في المصفوفة items
+     ============================================================ -->
 <section id="crepes" class="menu-section" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
     
     <style>
@@ -1082,7 +1367,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
                 grid.innerHTML += `
                 
-                <div class="card-item ${item.isNew ? 'special-crepe' : ''} ${item.id === ' ' ? 'off' : ''}" style="="position: relative; border-radius: 20px; background: #2B090A; padding: 15px; display: flex; flex-direction: column; border: 1.5px solid #E3B361; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-top: 10px;">
+                <div class="card-item ${item.isNew ? 'special-crepe' : ''} ${item.id === ' ' ? 'off' : ''}" style="position: relative; border-radius: 20px; background: #2B090A; padding: 15px; display: flex; flex-direction: column; border: 1.5px solid #E3B361; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-top: 10px;">
                         ${item.isNew ? '<div class="new-badge-red">جديد</div>' : ''}
                         <div style="position: absolute; top: 10px; left: 10px; background: #e74c3c; color: white; padding: 2px 8px; font-size: 10px; font-weight: bold; border-radius: 5px; z-index: 10; border: 1px solid #E3B361;">10% OFF</div>
                         <div class="item-info" style="margin-top: 15px;">
@@ -1117,6 +1402,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         })();
     </script>
 </section>
+<!-- ============================================================
+     🧇 قسم الوافل: المصفوفة waffleItems. متاح من 8 مساءً لحد 7 صباحاً
+     ============================================================ -->
 <section id="waffles" class="menu-section" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
     
     <style>
@@ -1238,6 +1526,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
  
 
 
+<!-- ============================================================
+     🥪 قسم السندوتشات: المصفوفة sandwichItems
+     ============================================================ -->
 <section id="sandwiches" class="menu-section" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
     
     <style>
@@ -1328,6 +1619,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
         const grid = document.querySelector('#sandwiches .menu-grid');
         const selectedItems = {};
+        window.__selSand = selectedItems; // 🔗 بنكشفها عشان عدادات المنيو تتزامن مع السلة
 
         sandwichItems.forEach(item => {
             const initialPrice = item.price || Object.values(item.sizes || {})[0];
@@ -1452,6 +1744,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     })();
 </script>
 </section>
+<!-- ============================================================
+     🍟 قسم المقبلات والإضافات: المصفوفة extras
+     ============================================================ -->
 <section id="drinks" class="menu-section" style="display: none; background: #1a0505; padding: 60px 20px; min-height: 100vh;">
     <h2 class="section-title" style="color: #E3B361; text-align: center; font-size: 32px; margin-bottom: 40px; border-bottom: 2px solid #E3B361; display: inline-block; padding-bottom: 10px; width: 100%;">🥤 المقبلات والإضافات</h2>
     
@@ -1609,6 +1904,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     }
 </style>
 
+<!-- ============================================================
+     🛒 الشريط السفلي: بيظهر لما تضيف أي صنف ويعرض الإجمالي
+     ============================================================ -->
 <div id="bottom-cart-bar">
     <div style="display:flex; align-items:center; gap:12px; color:#fff;">
         <div
@@ -1637,6 +1935,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 </div>
 
 
+<!-- ============================================================
+     🧾 السلة الجانبية: الأصناف + ملخص الحساب + بيانات العميل + زرار إرسال الطلب على واتساب
+     ============================================================ -->
 <div id="side-cart">
 
     <!-- رأس السلة -->
@@ -1906,12 +2207,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 }
 </style>
 
-<script>
-    // الوظيفة الوحيدة لفتح وقفل السلة
-    function toggleCart() {
-        document.getElementById('side-cart').classList.toggle('active');
-    }
-</script>
+<!-- (اتشال سكريبت toggleCart المكرر - الدالة الأساسية موجودة تحت) -->
 
   <style>
     * {
@@ -2524,7 +2820,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 }
   </style>
 
-  <div class="lux-footer">
+  <!-- ============================================================
+     📞 الفوتر: العنوان، مواعيد الشغل، أرقام التليفونات، السوشيال ميديا
+     ============================================================ -->
+<footer class="lux-footer">
     <div class="lux-shell">
 
       <div class="lux-topline"></div>
@@ -2539,7 +2838,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
             <h2>اسبايسي | SPICY 🔥</h2>
             <div class="lux-tag">أقوى طعم في البدرشين</div>
           </div>
-        </div>s
+        </div>
 
         <p class="lux-desc">
           بنقدملك تجربة أكل متميزة، كريبات وبيتزا وسندوتشات بتتحضر بكل حب عشان ترضي ذوقك. طعم لا يُقاوم 🔥
@@ -2620,7 +2919,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
             Developed by: <b>Eng. Mahmoud Khaled</b>
           </div>
 
-          <a href="#" target="_blank" rel="noopener noreferrer" class="lux-dev-btn">
+          <a href="tel:01147014001" class="lux-dev-btn">
             اطلب موقعك الآن: 01147014001
           </a>
         </div>
@@ -2629,6 +2928,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     </div>
   </div>
 </footer>
+<!-- ============================================================
+     ⚙️ السكريبت الرئيسي: السلة (cart) محفوظة في localStorage باسم spicyCart
+     updateCart() بتضيف/تشيل صنف، render() بترسم السلة، sendOrder() بتبعت الطلب على واتساب + Google Sheets
+     ============================================================ -->
 <script>
     // =========================
     // 1) البيانات والذاكرة
@@ -2691,7 +2994,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     // =========================
     window.addEventListener('load', () => {
         showLastOrderOnReturn();
-        runSpicy3D();
+        if (typeof runSpicy3D === 'function') runSpicy3D(); // (الدالة دي مش موجودة، كانت بتوقف باقي التحميل)
         loadCustomerData();
         attachAutoSave();
         render();  // ✅ الرندر القديم الشغال
@@ -2700,7 +3003,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     });
 
     window.addEventListener('beforeunload', () => {
-        clearTimeout(sliderTimer);
+        /* (اتشال clearTimeout(sliderTimer): المتغير ده مش موجود وكان بيطلع خطأ) */
     });
 
     // =========================
@@ -3043,7 +3346,7 @@ function showLastOrderOnReturn() {
 
 let lastOrderTime = 0;
 
-function sendOrder() {
+async function sendOrder() {
     if (sendingOrder) return;
 
     let nInput = document.getElementById('u-name');
@@ -3093,8 +3396,8 @@ function sendOrder() {
         return;
     }
 
-    if (cleanPhone.length !== 11) {
-        alert("رقم التليفون 11 رقم");
+    if (!/^01[0125]\d{8}$/.test(cleanPhone)) {
+        alert("اكتب رقم موبايل صحيح (11 رقم وبيبدأ بـ 01)");
         pInput.focus();
         return;
     }
@@ -3152,6 +3455,8 @@ function sendOrder() {
 
     let msg = `\u{1F6A8} *طلب جديد من الموقع* \u{1F6A8}\n\n`;
 
+    msg += `\u{1F522} *رقم الطلب:* ${orderNumber}\n`; // رقم الطلب نفسه اللي بيتسجل في الشيت
+
     msg += `\u{1F464} *الاسم:* ${n}\n`;
     msg += `\u{1F4CD} *العنوان:* ${areaName} - ${a}\n`;
     msg += `\u{1F4DE} *رقم الهاتف:* ${cleanPhone}\n`;
@@ -3208,11 +3513,11 @@ function sendOrder() {
         `\u{1F4B3} ${paymentMethod}\n\n` +
         `\u{2705} تأكيد؟`;
 
-    if (!confirm(confirmText)) {
+    sendingOrder = true; // نقفل الزرار عشان ما يتبعتش الطلب مرتين
+    if (!(await uiConfirm(confirmText))) {
+        sendingOrder = false;
         return;
     }
-
-    sendingOrder = true;
 
     saveCustomerData();
 
@@ -3237,16 +3542,16 @@ function sendOrder() {
             deliveryPrice: deliveryPriceValue,
             paymentMethod: paymentMethod
         })
-    });
+    }).catch(function () { /* لو النت وقع الطلب لسه بيتبعت واتساب */ });
 
     // ==============================
     // فتح الواتساب
     // ==============================
 
-    window.open(
-        `https://wa.me/201013003496?text=${encodeURIComponent(msg)}`,
-        '_blank'
-    );
+    const waUrl = `https://wa.me/201013003496?text=${encodeURIComponent(msg)}`;
+    const waWin = window.open(waUrl, '_blank');
+    if (!waWin) { window.location.href = waUrl; } // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
+    uiAlert('✅ تم تجهيز طلبك رقم ' + orderNumber + '، ابعت الرسالة على واتساب لتأكيده');
 
     // ==============================
     // تنظيف السلة
@@ -3269,183 +3574,10 @@ function sendOrder() {
     }, 1000);
 }
 
-let sizeHTML = '';
-if (item.sizes) {
-    const availableSizes = Object.keys(item.sizes).filter(size => !item.disabledSizes?.includes(size));
-    const firstAvailableSize = availableSizes[0];
-    
-    // اختيار السعر والاسم الأول المناسب
-    if (firstAvailableSize) {
-        selectedItems[item.id] = { name: `${item.name} (${firstAvailableSize})`, price: item.sizes[firstAvailableSize] };
-    } else {
-        // لو كل الأحجام مقفولة (نادر)، خذ أول حجم كافتراضي
-        const anySize = Object.keys(item.sizes)[0];
-        selectedItems[item.id] = { name: `${item.name} (${anySize})`, price: item.sizes[anySize] };
-    }
-
-    sizeHTML = `
-        <div class="size-selector" style="display: flex; gap: 5px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap;">
-            ${Object.entries(item.sizes).map(([size, price]) => {
-                const isDisabled = item.disabledSizes && item.disabledSizes.includes(size);
-                if (isDisabled) {
-                    // ✅ زر مقفول لكن ظاهر
-                    return `
-                        <button disabled
-                            style="font-size: 10px; padding: 4px 8px; border-radius: 6px; background: #2c2c2c; color: #888; border: 1px solid #555; cursor: not-allowed; opacity: 0.7;">
-                            ${size} 🔒
-                        </button>
-                    `;
-                }
-                // ✅ زر متاح
-                return `
-                    <button onclick="handleSandwichSize('${item.id}', '${size}', ${price}, '${item.name}')"
-                        class="size-btn-${item.id} ${size === firstAvailableSize ? 'active' : ''}"
-                        style="font-size: 10px; padding: 4px 8px; border-radius: 6px; cursor: pointer; border: 1px solid #E3B361; 
-                        background: ${size === firstAvailableSize ? '#E3B361' : 'transparent'};
-                        color: ${size === firstAvailableSize ? '#1a0505' : '#F6E6CF'}; transition: 0.2s;">
-                        ${size}
-                    </button>
-                `;
-            }).join('')}
-        </div>
-    `;
-}
-
+// (اتشال كود زائد كان بيطلع خطأ في الكونسول)
 </script>
-<script>
-    // ===== التحكم في العروض والوافل =====
-    (function() {
-        // دالة للتحقق من اليوم (الأحد أو الاتنين)
-        function isSundayOrMonday() {
-            let now = new Date();
-            let currentDay = now.getDay(); // 0 = الأحد, 1 = الاتنين
-            return (currentDay === 0 || currentDay === 1);
-        }
-        
-        // دالة للتحقق من وقت الوافل (8 م لـ 4 ص)
-        function isWaffleTimeOpen() {
-            let now = new Date();
-            let currentMinutes = now.getHours() * 60 + now.getMinutes();
-            let startMinutes = 20 * 60; // 8:00 م
-            let endMinutes = 4 * 60;    // 4:00 ص
-            if (startMinutes < endMinutes) {
-                return (currentMinutes >= startMinutes && currentMinutes <= endMinutes);
-            } else {
-                return (currentMinutes >= startMinutes || currentMinutes <= endMinutes);
-            }
-        }
-        
-        // ===== 1. إضافة النص تحت العروض الأربعة =====
-        function addOfferNote() {
-            let isAvailable = isSundayOrMonday();
-            
-            // البحث عن كل العروض
-            let offers = document.querySelectorAll('.card-item');
-            
-            offers.forEach(offer => {
-                let h3 = offer.querySelector('h3');
-                if (h3) {
-                    let title = h3.innerText;
-                    if (title.includes('العرض الأول') || title.includes('العرض الثاني') || 
-                        title.includes('العرض الثالث') || title.includes('العرض الرابع')) {
-                        
-                        // حذف أي نصوص قديمة
-                        let oldNotes = offer.querySelectorAll('.offer-note-custom');
-                        oldNotes.forEach(note => note.remove());
-                        
-                        // إضافة النص الجديد
-                        let note = document.createElement('div');
-                        note.className = 'offer-note-custom';
-                        note.innerHTML = '📅 متاح أيام الأحد والاتنين فقط من كل أسبوع';
-                        note.style.cssText = 'font-size: 11px; color: #E3B361; margin: 8px 0 5px 0; text-align: center; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 8px;';
-                        
-                        // إضافة النص قبل أزرار التحكم
-                        let qtyControl = offer.querySelector('.qty-control');
-                        if (qtyControl) {
-                            qtyControl.insertAdjacentElement('beforebegin', note);
-                        } else {
-                            offer.appendChild(note);
-                        }
-                    }
-                }
-            });
-        }
-        
-        let originalFilterMenu = window.filterMenu;
-window.filterMenu = function(category) {
-
-    if (category === 'waffles') {
-
-        if (!isWaffleTimeOpen()) {
-
-            alert("⏰ ركن الوافل متاح فقط من الساعة 8:00 مساءً حتى 7:00 صباحًا.");
-
-            return;
-        }
-    }
-
-    if (originalFilterMenu) originalFilterMenu(category);
-};
-
-// ===== 3. إضافة نص تحت منتجات الوافل =====
-function addWaffleNote() {
-
-    let isOpen = isWaffleTimeOpen();
-
-    let waffleItems = document.querySelectorAll('.menu-item, .product-card');
-
-    waffleItems.forEach(item => {
-
-        if (item.innerText && item.innerText.includes('وافل')) {
-
-            let oldNote = item.querySelector('.waffle-note-custom');
-
-            if (oldNote) oldNote.remove();
-
-            let note = document.createElement('div');
-
-            note.className = 'waffle-note-custom';
-
-            if (isOpen) {
-
-                note.innerHTML = '✅ متاح الآن';
-
-                note.style.cssText =
-                'font-size: 11px; color: #4caf50; margin-top: 5px;';
-
-            } else {
-
-                note.innerHTML = '🕗 متاح من 8 م إلى 7 ص';
-
-                note.style.cssText =
-                'font-size: 11px; color: #E3B361; margin-top: 5px;';
-            }
-
-            item.appendChild(note);
-        }
-    });
-}
-
-// ===== توقيت الوافل =====
-function isWaffleTimeOpen() {
-
-    let hour = new Date().getHours();
-
-    return hour >= 20 || hour < 7;
-}
-        // تشغيل كل حاجة
-        document.addEventListener('DOMContentLoaded', function() {
-            addOfferNote();
-            addWaffleNote();
-        });
-        setInterval(function() {
-            addOfferNote();
-            addWaffleNote();
-        }, 2000);
-    })();
-    </script>
+<!-- (اتشال سكريبت العروض/الوافل القديم: كان بيشتغل كل ثانيتين على عناصر مش موجودة، ومنطق الوافل اتنقل لسكريبت التحسينات تحت) -->
     
-    </script>
     <script>
         window.addEventListener('load', () => {
             document.body.style.visibility = 'visible';
@@ -3456,5 +3588,249 @@ function isWaffleTimeOpen() {
                 filterMenu('all');
             });
             </script>
+<script>
+/* =====================================================================
+   ⚙️ سكريبت التحسينات (Spicy Polish)
+   ده آخر سكريبت في الصفحة. وظايفه:
+   1) رسائل شيك بدل alert و confirm
+   2) شريط الأقسام + البحث
+   3) رسم السلة من جديد + ملخص الحساب مع التوصيل
+   4) مزامنة عدادات المنيو مع السلة (حتى بعد ريفريش)
+   5) ركن الوافل: ملاحظة المواعيد
+   ===================================================================== */
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 1) رسائل التنبيه ---------- */
+  const toastBox = document.createElement('div');
+  toastBox.className = 'sp-toasts';
+  document.body.appendChild(toastBox);
+
+  // بديل alert: رسالة بتظهر وتختفي لوحدها
+  window.uiAlert = function (msg) {
+    const t = document.createElement('div');
+    t.className = 'sp-toast';
+    t.textContent = String(msg);
+    toastBox.appendChild(t);
+    setTimeout(() => { t.style.transition = '.3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3800);
+  };
+  window.alert = window.uiAlert; // أي alert في الكود القديم هيشتغل بالشكل الجديد
+
+  // بديل confirm: نافذة تأكيد (بترجع Promise)
+  window.uiConfirm = function (text) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div');
+      bg.className = 'sp-modal-bg';
+      const box = document.createElement('div');
+      box.className = 'sp-modal';
+      const pre = document.createElement('pre');
+      pre.textContent = text;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const ok = document.createElement('button'); ok.className = 'ok'; ok.textContent = 'تأكيد الطلب ✅';
+      const no = document.createElement('button'); no.className = 'no'; no.textContent = 'رجوع';
+      const done = v => { bg.remove(); resolve(v); };
+      ok.onclick = () => done(true);
+      no.onclick = () => done(false);
+      bg.addEventListener('click', e => { if (e.target === bg) done(false); });
+      row.append(ok, no); box.append(pre, row); bg.append(box); document.body.appendChild(bg);
+    });
+  };
+
+  /* ---------- 2) الأوفرلاي + فتح وقفل السلة والقائمة ---------- */
+  let overlay = $('#overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'overlay';
+    overlay.className = 'overlay';
+    document.body.appendChild(overlay);
+  }
+  overlay.addEventListener('click', () => window.closeAll());
+
+  function syncOverlay() {
+    const open = $('#side-cart').classList.contains('active') || $('#side-nav').classList.contains('active');
+    overlay.style.display = open ? 'block' : 'none';
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  window.toggleCart = function () { $('#side-cart').classList.toggle('active'); $('#side-nav').classList.remove('active'); syncOverlay(); };
+  window.closeCart = function () { $('#side-cart').classList.remove('active'); syncOverlay(); };
+  window.toggleMenu = function () { $('#side-nav').classList.toggle('active'); $('#side-cart').classList.remove('active'); syncOverlay(); };
+  window.closeAll = function () { $('#side-nav').classList.remove('active'); $('#side-cart').classList.remove('active'); syncOverlay(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeAll(); });
+
+  /* ---------- 3) شريط الأقسام (شيبس) ---------- */
+  const cats = [
+    ['all', '🔥', 'الكل'], ['crepes', '🌯', 'كريبات'], ['pizza', '🍕', 'بيتزا'],
+    ['waffles', '🧇', 'وافل'], ['sandwiches', '🥪', 'سندوتشات'], ['drinks', '🍟', 'مقبلات وإضافات']
+  ];
+  const chips = document.createElement('nav');
+  chips.className = 'sp-chips';
+  chips.setAttribute('aria-label', 'الأقسام');
+  cats.forEach(([key, ico, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sp-chip'; b.dataset.cat = key;
+    b.textContent = ico + ' ' + label;
+    b.onclick = () => window.filterMenu(key);
+    chips.appendChild(b);
+  });
+  $('header').appendChild(chips);
+  function setActiveChip(cat) { $$('.sp-chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat)); }
+
+  /* ---------- 4) ركن الوافل: مواعيد ---------- */
+  // الوافل متاح من 8 مساءً لحد 7 صباحاً (نفس المنطق القديم)
+  function isWaffleOpen() { const h = new Date().getHours(); return h >= 20 || h < 7; }
+  const wSec = $('#waffles');
+  if (wSec) {
+    const note = document.createElement('div');
+    note.className = 'sp-note' + (isWaffleOpen() ? ' ok' : '');
+    note.textContent = isWaffleOpen() ? '✅ ركن الوافل متاح الآن (من 8 م حتى 7 ص)' : '🕗 ركن الوافل متاح من الساعة 8 مساءً حتى 7 صباحاً';
+    const h2 = wSec.querySelector('h2');
+    (h2 ? h2.insertAdjacentElement('afterend', note) : wSec.prepend(note));
+  }
+
+  // نغلف filterMenu الأصلية: نفس المنطق + قفل الوافل برا المواعيد + تفعيل الشيبس
+  const _filterMenu = window.filterMenu;
+  window.filterMenu = function (cat) {
+    if (cat === 'waffles' && !isWaffleOpen()) {
+      uiAlert('⏰ ركن الوافل متاح من الساعة 8:00 مساءً حتى 7:00 صباحاً');
+      return;
+    }
+    clearSearch();
+    _filterMenu(cat);
+    setActiveChip(cat);
+    syncOverlay();
+  };
+
+  /* ---------- 5) البحث ---------- */
+  const norm = s => String(s).toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const sInput = $('#menu-search');
+  const emptyMsg = $('#sp-empty');
+  function clearSearch() {
+    if (!sInput) return;
+    sInput.value = '';
+    $$('.card-item').forEach(c => c.style.display = '');
+    if (emptyMsg) emptyMsg.style.display = 'none';
+  }
+  window.searchMenu = function () {
+    const q = norm(sInput.value.trim());
+    const sections = $$('.menu-section');
+    if (!q) { $$('.card-item').forEach(c => c.style.display = ''); if (emptyMsg) emptyMsg.style.display = 'none'; return; }
+    // أثناء البحث نعرض كل الأقسام ونخفي اللي ملهاش نتيجة
+    sections.forEach(s => s.style.display = 'block');
+    const slider = $('#dynamic-slider-container'); if (slider) slider.style.display = 'none';
+    setActiveChip('');
+    let total = 0;
+    sections.forEach(sec => {
+      let vis = 0;
+      $$('.card-item', sec).forEach(card => {
+        const hit = norm(card.textContent).includes(q);
+        card.style.display = hit ? '' : 'none';
+        if (hit) vis++;
+      });
+      sec.style.display = vis ? 'block' : 'none';
+      total += vis;
+    });
+    if (emptyMsg) emptyMsg.style.display = total ? 'none' : 'block';
+  };
+  if (sInput) sInput.addEventListener('input', window.searchMenu);
+
+  /* ---------- 6) مزامنة عدادات المنيو مع السلة ---------- */
+  function syncQty() {
+    const names = Object.keys(cart);
+    const safeMap = {};
+    names.forEach(n => { safeMap[makeSafeId(n)] = n; });
+    $$('[id^="qty-"],[id^="pz-q-"]').forEach(sp => {
+      let q = 0;
+      const id = sp.id;
+      if (id.startsWith('pz-q-')) {
+        const s = window.__selPizza && window.__selPizza[id.slice(5)];
+        q = s && cart[s.name] ? cart[s.name].qty : 0;
+      } else {
+        const k = id.slice(4);
+        const s = window.__selSand && window.__selSand[k];
+        if (cart[k]) q = cart[k].qty;
+        else if (s && cart[s.name]) q = cart[s.name].qty;
+        else if (safeMap[k] && cart[safeMap[k]]) q = cart[safeMap[k]].qty;
+      }
+      sp.textContent = q;
+    });
+  }
+
+  /* ---------- 7) ملخص الحساب مع التوصيل ---------- */
+  const list = $('#cart-list');
+  const summary = document.createElement('div');
+  summary.id = 'sp-summary';
+  list.insertAdjacentElement('afterend', summary);
+
+  function deliveryInfo() {
+    const sel = $('#u-area');
+    if (!sel || !sel.value) return { text: 'اختار المنطقة', price: 0, fixed: false };
+    const op = sel.options[sel.selectedIndex];
+    const price = Number(op.getAttribute('data-price') || 0);
+    const range = op.getAttribute('data-price-range');
+    if (price === 0) return { text: 'حسب الاتفاق', price: 0, fixed: false };
+    if (range) return { text: 'يبدأ من ' + price + ' ج', price, fixed: false };
+    return { text: price + ' ج', price, fixed: true };
+  }
+  function updateSummary(foodTotal) {
+    const empty = Object.keys(cart).length === 0;
+    summary.replaceChildren();
+    if (empty) {
+      const e = document.createElement('div');
+      e.className = 'sp-empty-cart';
+      e.textContent = '🛒 السلة فاضية، ضيف أصناف من المنيو';
+      summary.appendChild(e);
+      return;
+    }
+    const d = deliveryInfo();
+    const box = document.createElement('div');
+    box.className = 'sp-summary';
+    const row = (a, b, cls) => { const r = document.createElement('div'); if (cls) r.className = cls; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; r.append(x, y); box.appendChild(r); };
+    row('سعر الأصناف', foodTotal + ' ج');
+    row('التوصيل', d.text);
+    row(d.fixed ? 'الإجمالي' : 'الإجمالي (بدون التوصيل)', (d.fixed ? foodTotal + d.price : foodTotal) + ' ج', 't');
+    summary.appendChild(box);
+  }
+
+  /* ---------- 8) رسم السلة من جديد (نفس المنطق، شكل أحسن) ---------- */
+  window.render = function () {
+    let total = 0, count = 0;
+    const frag = document.createDocumentFragment();
+    Object.keys(cart).forEach(n => {
+      const it = cart[n];
+      total += it.qty * it.price; count += it.qty;
+      const row = document.createElement('div'); row.className = 'sp-cart-row';
+      const info = document.createElement('div');
+      const nm = document.createElement('div'); nm.className = 'n'; nm.textContent = n;
+      const pr = document.createElement('div'); pr.className = 'p'; pr.textContent = it.price + ' ج للواحد';
+      info.append(nm, pr);
+      const ctr = document.createElement('div'); ctr.className = 'c';
+      const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'تقليل');
+      const q = document.createElement('span'); q.className = 'q'; q.textContent = it.qty;
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'plus'; plus.textContent = '+'; plus.setAttribute('aria-label', 'زيادة');
+      minus.onclick = () => updateCart(n, it.price, -1);
+      plus.onclick = () => updateCart(n, it.price, 1);
+      ctr.append(minus, q, plus); row.append(info, ctr); frag.appendChild(row);
+    });
+    list.replaceChildren(frag);
+    const badge = $('#cart-count-badge');
+    if (badge) { badge.innerText = count; badge.style.display = count > 0 ? 'flex' : 'none'; }
+    const bt = $('#b-total'); if (bt) bt.innerText = total;
+    const bc = $('#b-count'); if (bc) bc.innerText = count;
+    const bar = $('#bottom-cart-bar'); if (bar) bar.classList.toggle('active', count > 0);
+    syncQty();
+    updateSummary(total);
+  };
+  const _udd = window.updateDeliveryDisplay;
+  window.updateDeliveryDisplay = function () { _udd(); window.render(); };
+
+  window.render();
+  setActiveChip('all');
+})();
+</script>
+
 </body>
 </html>
