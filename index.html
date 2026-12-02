@@ -3709,17 +3709,35 @@ async function sendOrder() {
     });
 
     // ==============================
-    // فتح الواتساب
+    // 📤 إرسال الطلب للمطعم (Supabase هو الطريق الأساسي دلوقتي، من غير واتساب)
+    // بنستنى حفظ الطلب (أقصى 12 ثانية) ولو نجح نودّي الزبون على صفحة التتبع.
+    // لو فشل الحفظ (نت وقع مثلاً): الطلب مايضيعش، بنفتح الواتساب زي زمان كخطة احتياطية.
     // ==============================
+    const sendingBox = document.createElement('div');
+    sendingBox.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;color:#E3B361;font-size:20px;font-weight:bold;direction:rtl;';
+    sendingBox.textContent = '⏳ جاري إرسال طلبك...';
+    document.body.appendChild(sendingBox);
 
+    const sendOk = await Promise.race([sbPromise, new Promise(function (r) { setTimeout(function () { r(false); }, 12000); })]);
+    sendingBox.remove();
+
+    if (sendOk) {
+        // نجح: نفضي السلة ونروح لصفحة تتبع الطلب
+        cart = {};
+        localStorage.removeItem('spicyCart');
+        try { localStorage.setItem('spicyTrack', JSON.stringify({ code: trackCode, orderNumber: orderNumber, ts: Date.now() })); } catch (e) {}
+        sendingOrder = false;
+        window.location.href = 'track.html?c=' + trackCode;
+        return;
+    }
+
+    // ==============================
+    // 🆘 خطة احتياطية: فتح الواتساب (بس لو الحفظ في Supabase فشل)
+    // ==============================
     const waUrl = `https://wa.me/201013003496?text=${encodeURIComponent(msg)}`;
     const waWin = window.open(waUrl, '_blank');
-    if (!waWin) {
-        // الصفحة هتتغير، فنستنى حفظ Supabase ثانيتين بالكتير
-        await Promise.race([sbPromise, new Promise(function (r) { setTimeout(r, 2000); })]);
-        window.location.href = waUrl; // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
-    } // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
-    uiAlert('✅ تم تجهيز طلبك رقم ' + orderNumber + '، ابعت الرسالة على واتساب لتأكيده');
+    if (!waWin) { window.location.href = waUrl; } // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
+    uiAlert('⚠️ حصلت مشكلة في الإرسال، ابعت الرسالة على واتساب لتأكيد طلبك رقم ' + orderNumber);
 
     // ==============================
     // تنظيف السلة

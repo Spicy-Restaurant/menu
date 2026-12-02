@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2B090A">
+<!-- لو الزبون ضاف الصفحة للشاشة الرئيسية (مهم للآيفون) -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>تتبع طلبك | Spicy</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -27,12 +32,20 @@
   @keyframes pulse { 50% { transform:scale(1.1); } }
   .msg { color:#ffb3b3; padding:20px 0; }
   a.back { display:inline-block; margin-top:16px; color:#E3B361; font-weight:700; text-decoration:none; border:1px solid #E3B361; border-radius:12px; padding:10px 18px; }
+  /* 🔔 بانر تغيير الحالة */
+  #banner { display:none; background:linear-gradient(135deg,#f3cf8c,#E3B361); color:#1a0505; font-weight:900; font-size:18px; border-radius:16px; padding:14px; margin:14px 0 0; animation:pulse 1s 3; }
+  /* زرار تفعيل التنبيهات */
+  #enable { width:100%; margin-top:14px; padding:13px; border:none; border-radius:14px; font-family:inherit; font-weight:900; font-size:16px; cursor:pointer; background:linear-gradient(135deg,#f3cf8c,#E3B361); color:#1a0505; }
+  #enableNote { font-size:12px; color:#F6E6CF; opacity:.8; margin-top:8px; line-height:1.6; }
 </style>
 </head>
 <body>
 <div class="box">
   <h1>🌶️ تتبع طلبك</h1>
+  <div id="banner"></div>
   <div id="content"><div class="sub">جاري التحميل...</div></div>
+  <button id="enable" onclick="enableAlerts()">🔔 فعّل التنبيهات (صوت واهتزاز)</button>
+  <div id="enableNote"></div>
   <a class="back" href="./">⬅ رجوع للمنيو</a>
 </div>
 
@@ -56,9 +69,20 @@
     ['preparing', '👨‍🍳', 'بنحضّر طلبك'],
     ['delivered', '🛵', 'الطلب اتسلم، بالهنا والشفا']
   ];
+  // الرسالة اللي بتظهر للزبون عند كل تغيير
+  const ALERT_TEXT = {
+    accepted: '✅ تم قبول طلبك!',
+    preparing: '👨‍🍳 بدأنا نحضّر طلبك',
+    delivered: '🛵 طلبك اتسلم، بالهنا والشفا!',
+    new: '📥 طلبك وصل للمطعم'
+  };
   const content = document.getElementById('content');
+  let lastStatus = null;      // آخر حالة شفناها (عشان نعرف إيمتى اتغيرت)
+  let audioCtx = null;        // الصوت بيتفتح لما الزبون يدوس زرار التفعيل
+  let lastRow = null;
 
   function show(row) {
+    lastRow = row;
     content.innerHTML = '';
     const n = document.createElement('div'); n.className = 'num'; n.textContent = '#' + row.order_number;
     const s = document.createElement('div'); s.className = 'sub';
@@ -77,9 +101,33 @@
     content.appendChild(wrap);
     const note = document.createElement('div'); note.className = 'sub'; note.textContent = 'الصفحة بتتحدث لوحدها';
     content.appendChild(note);
+    // لو الحالة اتغيرت (مش أول تحميل): تنبيه
+    if (lastStatus !== null && lastStatus !== row.status) notifyChange(row.status);
+    lastStatus = row.status;
   }
 
   function fail(text) { content.innerHTML = ''; const m = document.createElement('div'); m.className = 'msg'; m.textContent = text; content.appendChild(m); }
+
+  // ---------- 🔔 تنبيه عند تغيير الحالة: بانر + صوت + اهتزاز + عنوان الصفحة ----------
+  function notifyChange(status) {
+    const text = ALERT_TEXT[status] || 'حالة طلبك اتغيرت';
+    const b = document.getElementById('banner');
+    b.textContent = text; b.style.display = 'block';
+    document.title = text;
+    beep();
+    try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  }
+  function beep() {
+    if (!audioCtx) return;
+    try {
+      [0, 0.25, 0.5].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.4, audioCtx.currentTime + t);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.15);
+      });
+    } catch (e) {}
+  }
 
   async function check() {
     if (!code) { fail('مفيش طلب نتتبعه. اعمل طلب من المنيو وهتلاقي زرار التتبع.'); return; }
@@ -92,7 +140,58 @@
     } catch (e) { if (!content.querySelector('.num')) fail('مش قادرين نجيب حالة الطلب دلوقتي، جرب كمان شوية.'); }
   }
   check();
-  setInterval(check, 15000); // تحديث كل 15 ثانية
+  setInterval(check, 8000); // تحديث كل 8 ثواني وهي مفتوحة
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+
+  // ---------- زرار تفعيل التنبيهات ----------
+  // 1) يفتح الصوت (المتصفح لازم الزبون يدوس) 2) تجربة اهتزاز 3) لو متاح: إشعارات حتى والصفحة مقفولة
+  const noteEl = document.getElementById('enableNote');
+  async function enableAlerts() {
+    const btn = document.getElementById('enable');
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+    beep();
+    try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+    btn.textContent = '✅ التنبيهات شغالة والصفحة مفتوحة';
+    noteEl.textContent = 'سيب الصفحة مفتوحة وهنبهك مع كل تغيير في طلبك.';
+    try { localStorage.setItem('spicyAlertsOn', '1'); } catch (e) {}
+    await subscribePush();
+  }
+
+  // ---------- 📲 إشعارات الموبايل والصفحة مقفولة (Web Push) ----------
+  const PUSH_FN = SUPABASE_URL + '/functions/v1/notify-status';
+  function b64ToUint8(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  }
+  async function subscribePush() {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      noteEl.textContent = isIOS && !standalone
+        ? 'على الآيفون: دوس زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية"، وافتح الموقع من الأيقونة وفعّل التنبيهات تاني عشان توصلك إشعارات والصفحة مقفولة.'
+        : 'المتصفح ده مابيدعمش الإشعارات والصفحة مقفولة. سيب الصفحة مفتوحة.';
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { noteEl.textContent = 'ماسمحتش بالإشعارات، فالتنبيه هيشتغل والصفحة مفتوحة بس.'; return; }
+      const reg = await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      // مفتاح الإشعارات العام بييجي من السيرفر (مفتاح عام مش سري)
+      const r = await fetch(PUSH_FN);
+      const { key } = await r.json();
+      if (!key) throw new Error('no key');
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
+      const { error } = await sb.rpc('save_push_subscription', { code: code, sub: sub.toJSON() });
+      if (error) throw error;
+      noteEl.textContent = '✅ تمام! هتوصلك إشعارات على موبايلك حتى لو قفلت الصفحة.';
+    } catch (e) {
+      console.warn('push:', e);
+      noteEl.textContent = 'مقدرناش نفعّل الإشعارات والصفحة مقفولة. التنبيه شغال والصفحة مفتوحة.';
+    }
+  }
 </script>
 </body>
 </html>
