@@ -51,6 +51,23 @@
   .btns { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   .btns button { flex:1; }
   .empty { grid-column:1/-1; text-align:center; color:#b99; padding:60px 20px; font-size:16px; }
+  /* ✨ وميض الطلب الجديد (لحد ما الكاشير يقبله) */
+  @keyframes flash { 0%,100% { box-shadow:0 0 22px rgba(227,179,97,.35); background-color:transparent; } 50% { box-shadow:0 0 38px rgba(255,200,90,.95); background-color:rgba(227,179,97,.12); } }
+  .card.new { animation:flash 1s infinite; }
+  .card.accepted::before { background:#4aa3df; }
+  .accepted .badge { background:#4aa3df; color:#04202f; }
+  /* 🔔 بانر تفعيل الصوت */
+  #soundBanner { display:none; background:linear-gradient(135deg,#f3cf8c,#E3B361); color:#1a0505; border-radius:16px; padding:14px; margin-bottom:14px; text-align:center; font-weight:900; font-size:17px; cursor:pointer; animation:flash 1.2s infinite; }
+  /* 🔎 تفاصيل كبيرة وواضحة للكاشير */
+  .items { font-size:17px !important; line-height:1.5 !important; padding:12px !important; }
+  .it { display:flex; gap:10px; align-items:baseline; padding:4px 0; border-bottom:1px dashed rgba(227,179,97,.2); }
+  .it:last-child { border-bottom:0; }
+  .it b { color:#E3B361; min-width:46px; font-size:19px; }
+  .it span { flex:1; }
+  .it em { font-style:normal; color:#F6E6CF; opacity:.8; font-size:14px; }
+  .grand { font-size:22px; font-weight:900; color:#E3B361; margin:8px 0; }
+  .card .row { font-size:16px; }
+  .card .row a { font-size:18px; font-weight:800; }
 </style>
 </head>
 <body>
@@ -74,6 +91,7 @@
     </div>
   </header>
   <div style="height:12px"></div>
+  <div id="soundBanner" onclick="enableSound()">🔔 دوس هنا مرة واحدة لتفعيل صوت الطلبات الجديدة</div>
   <div class="stats" id="stats"></div>
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
@@ -91,13 +109,15 @@
 
   let orders = [];          // كل الطلبات
   let filter = 'active';    // التبويب الحالي
-  let soundOn = true;       // صوت التنبيه
+  let soundOn = true;       // صوت التنبيه (الكاتم)
+  let audioCtx = null;      // بيتعمل لما الكاشير يدوس زرار التفعيل (قيد المتصفح)
+  const baseTitle = document.title;
   let channel = null;       // اشتراك التحديث اللحظي
   let knownIds = new Set(); // عشان نعرف الطلب الجديد بس
   let firstLoad = true;
 
-  const STATUS_AR = { new: 'جديد', preparing: 'بيتحضر', delivered: 'اتسلم' };
-  const TABS = [['active','الشغالة'],['new','جديد'],['preparing','بيتحضر'],['delivered','اتسلم'],['all','الكل']];
+  const STATUS_AR = { new: 'جديد', accepted: 'اتقبل', preparing: 'بيتحضر', delivered: 'اتسلم' };
+  const TABS = [['active','الشغالة'],['new','جديد'],['accepted','اتقبل'],['preparing','بيتحضر'],['delivered','اتسلم'],['all','الكل']];
 
   // ---------- تسجيل الدخول ----------
   async function doLogin() {
@@ -119,6 +139,7 @@
   async function startApp() {
     document.getElementById('login').style.display = 'none';
     document.getElementById('app').style.display = 'block';
+    document.getElementById('soundBanner').style.display = 'block'; // لحد ما الكاشير يفعل الصوت
     await loadOrders();
     // تحديث لحظي لما يوصل طلب جديد أو يتغير حاجة
     channel = sb.channel('orders-live')
@@ -135,8 +156,9 @@
     let hasNew = false;
     orders.forEach(o => { if (!knownIds.has(o.id)) { if (!firstLoad && o.status === 'new') hasNew = true; knownIds.add(o.id); } });
     firstLoad = false;
-    if (hasNew && soundOn) beep();
+    if (hasNew) alarm();
     render();
+    updateTitle();
   }
 
   // ---------- تغيير حالة الطلب ----------
@@ -205,11 +227,26 @@
     ph.appendChild(a); c.appendChild(ph);
     c.appendChild(line('📍 ' + o.area + ' - ' + o.address));
     if (o.notes) c.appendChild(line('📝 ' + o.notes));
-    const items = document.createElement('div'); items.className = 'items'; items.textContent = o.order_details;
+    // الأصناف بخط كبير: العدد × الاسم (ولو الطلب قديم من غير قائمة منظمة نعرض النص)
+    const items = document.createElement('div'); items.className = 'items';
+    if (Array.isArray(o.items) && o.items.length) {
+      o.items.forEach(i => {
+        const r = document.createElement('div'); r.className = 'it';
+        const q = document.createElement('b'); q.textContent = i.qty + ' ×';
+        const nm = document.createElement('span'); nm.textContent = i.name;
+        const pr = document.createElement('em'); pr.textContent = (Number(i.qty) * Number(i.price)) + ' ج';
+        r.appendChild(q); r.appendChild(nm); r.appendChild(pr); items.appendChild(r);
+      });
+    } else { items.textContent = o.order_details; }
     c.appendChild(items);
+    const tot = document.createElement('div'); tot.className = 'grand';
+    const dv = Number(o.delivery_price) > 0 ? Number(o.delivery_price) : 0;
+    tot.textContent = 'الإجمالي: ' + (Number(o.food_total) + dv) + ' ج' + (dv ? '' : ' + التوصيل');
+    c.appendChild(tot);
     c.appendChild(line('💰 الأكل: ' + o.food_total + ' ج | التوصيل: ' + (Number(o.delivery_price) > 0 ? o.delivery_price + ' ج' : 'حسب الاتفاق') + ' | ' + o.payment_method));
     const btns = document.createElement('div'); btns.className = 'btns';
-    if (o.status === 'new') btns.appendChild(btn('👨‍🍳 بدأنا التحضير', 'gold', () => setStatus(o.id, 'preparing')));
+    if (o.status === 'new') btns.appendChild(btn('✅ قبول الطلب', 'gold', () => setStatus(o.id, 'accepted')));
+    if (o.status === 'accepted') btns.appendChild(btn('👨‍🍳 بدأنا التحضير', 'gold', () => setStatus(o.id, 'preparing')));
     if (o.status === 'preparing') btns.appendChild(btn('✅ اتسلم', 'gold', () => setStatus(o.id, 'delivered')));
     if (o.status !== 'new') btns.appendChild(btn('↩️ رجّعه جديد', 'ghost', () => setStatus(o.id, 'new')));
     c.appendChild(btns);
@@ -218,21 +255,42 @@
   function btn(text, cls, fn) { const b = document.createElement('button'); b.className = cls; b.textContent = text; b.onclick = fn; return b; }
 
   // ---------- صوت التنبيه ----------
-  function beep() {
+  // المتصفح مابيشغلش صوت غير بعد ما المستخدم يدوس، فالزرار ده بيفتح الصوت مرة واحدة
+  function enableSound() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+    document.getElementById('soundBanner').style.display = 'none';
+    beep();
+  }
+  function beep() {
+    if (!audioCtx) return;
+    try {
       [0, 0.25, 0.5].forEach(t => {
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-        g.gain.setValueAtTime(0.3, ctx.currentTime + t);
-        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.15);
+        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.4, audioCtx.currentTime + t);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.15);
       });
     } catch (e) {}
   }
+  function alarm() { if (soundOn) beep(); }
+  // طول ما فيه طلب جديد لسه ماتقبلش: التنبيه يتكرر كل 8 ثواني
+  setInterval(() => { if (orders.some(o => o.status === 'new')) alarm(); }, 8000);
+  // عنوان التبويب بيوميض لما فيه طلب جديد
+  let titleFlip = false;
+  function updateTitle() { if (!orders.some(o => o.status === 'new')) document.title = baseTitle; }
+  setInterval(() => {
+    const n = orders.filter(o => o.status === 'new').length;
+    if (!n) return;
+    titleFlip = !titleFlip;
+    document.title = titleFlip ? '🔔 (' + n + ') طلب جديد!' : baseTitle;
+  }, 1000);
   function toggleSound() {
     soundOn = !soundOn;
     document.getElementById('soundBtn').textContent = '🔔 الصوت: ' + (soundOn ? 'شغال' : 'مقفول');
-    if (soundOn) beep(); // المتصفح لازم المستخدم يدوس عشان الصوت يشتغل
+    if (soundOn) beep();
   }
 
   // لو لسه مسجل دخول من قبل نفتح اللوحة على طول
