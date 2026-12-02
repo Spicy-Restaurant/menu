@@ -1106,6 +1106,41 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
      🍕 قسم البيتزا: الأصناف والأسعار في المصفوفة pizzaData جوه السكريبت
      (sizes = الأحجام والأسعار، price = سعر ثابت، ing = المكونات)
      ============================================================ -->
+<script>
+// =========================
+// 🍽️ طبقة المنيو القادم من Supabase
+// __applyMenu بتعدل المصفوفة (الأسعار + إخفاء الصنف الخلصان) قبل ما الأصناف تتعمل.
+// البيانات بتيجي من كاش في المتصفح (localStorage)، والكاش بيتحدث من Supabase تحت.
+// لو مفيش كاش أو Supabase واقع: المنيو يفضل زي ما هو مكتوب في الكود (الاحتياطي).
+// =========================
+window.__menuShown = {};
+window.__applyMenu = function (cat, arr) {
+    let cache = {};
+    try { cache = JSON.parse(localStorage.getItem('spicyMenuCache')) || {}; } catch (e) { cache = {}; }
+    for (let i = arr.length - 1; i >= 0; i--) {
+        const it = arr[i];
+        const key = cat + ':' + (it.id || it.name);
+        const row = cache[key];
+        const shown = { available: true, price: it.price === undefined ? null : it.price, sizes: it.sizes ? Object.assign({}, it.sizes) : null };
+        if (row) {
+            try {
+                if (row.available === false) { shown.available = false; arr.splice(i, 1); }
+                else if (it.sizes && row.sizes) {
+                    Object.keys(it.sizes).forEach(function (sz) {
+                        const p = Number(row.sizes[sz]);
+                        if (p > 0) it.sizes[sz] = p;
+                    });
+                    shown.sizes = Object.assign({}, it.sizes);
+                } else if (!it.sizes && it.price !== undefined && Number(row.price) > 0) {
+                    it.price = Number(row.price);
+                    shown.price = it.price;
+                }
+            } catch (e) { /* أي مشكلة: نكمل بالقيم الأصلية */ }
+        }
+        window.__menuShown[key] = shown;
+    }
+};
+</script>
 <section id="pizza" class="menu-section pizza" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
 
     <h2 class="section-header" style="text-align: center; color: #E3B361; margin-bottom: 30px; font-size: 28px; font-family: 'Segoe UI', Tahoma, sans-serif;">
@@ -1185,6 +1220,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
                 { id: "pz30", name: "بيتزا جمبريكا", sizes: { "وسط": 230, "كبير": 270 }, ing: "جمبرى + رانش" }
             ];
 
+            // 🍽️ تطبيق تعديلات المنيو (سعر/إخفاء) من Supabase
+            __applyMenu('pizza', pizzaData);
             const pizzaContainer = document.getElementById('pizza-container');
             const selectedPizzas = {};
             window.__selPizza = selectedPizzas; // 🔗 بنكشفها عشان عدادات المنيو تتزامن مع السلة
@@ -1357,6 +1394,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
                 return String(name).trim().replace(/\s+/g, '-').replace(/[^\w\u0600-\u06FF-]/g, '');
             }
 
+            // 🍽️ تطبيق تعديلات المنيو (سعر/إخفاء) من Supabase
+            __applyMenu('crepes', items);
             items.forEach(item => {
                 const safeId = makeSafeId(item.name);
                 selectedItems[safeId] = { name: item.name, price: item.price };
@@ -1469,6 +1508,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
                 { name: "وافل بستاشيو", price: 80 }
             ];
 
+            // 🍽️ تطبيق تعديلات المنيو (سعر/إخفاء) من Supabase
+            __applyMenu('waffles', waffleItems);
             const waffleGrid = document.querySelector('#waffles .menu-grid');
 
             waffleItems.forEach(item => {
@@ -1617,6 +1658,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
             { id: "s27", name: "ساندوتش تشيز برجر ماكدونالدز جامبو", price: 70 }
         ];
 
+        // 🍽️ تطبيق تعديلات المنيو (سعر/إخفاء) من Supabase
+        __applyMenu('sandwiches', sandwichItems);
         const grid = document.querySelector('#sandwiches .menu-grid');
         const selectedItems = {};
         window.__selSand = selectedItems; // 🔗 بنكشفها عشان عدادات المنيو تتزامن مع السلة
@@ -1771,6 +1814,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
                
             ];
 
+            // 🍽️ تطبيق تعديلات المنيو (سعر/إخفاء) من Supabase
+            __applyMenu('drinks', extras);
             // توليد الكروت تلقائياً لضمان دقة الأكواد
             extras.forEach(item => {
                 document.write(`
@@ -2962,6 +3007,40 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
             return false;
         }
     }
+
+    // =========================
+    // 🍽️ تحديث المنيو من Supabase
+    // بيجيب الأسعار وحالة (متاح / خلصان) ويحفظها في الكاش.
+    // لو فيه فرق عن اللي معروض دلوقتي بيعمل ريفريش مرة واحدة بس عشان يظهر التعديل.
+    // لو فشل: المنيو المكتوب في الكود يفضل شغال عادي.
+    // =========================
+    async function refreshMenuFromSupabase() {
+        if (!supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient.from('menu_items').select('key,price,sizes,available');
+            if (error || !data || !data.length) return;
+            const cache = {};
+            let changed = false;
+            data.forEach(function (r) {
+                cache[r.key] = { price: r.price, sizes: r.sizes, available: r.available };
+                const sh = window.__menuShown && window.__menuShown[r.key];
+                if (!sh) return;
+                if (sh.available !== (r.available !== false)) changed = true;
+                else if (r.available !== false) {
+                    if (sh.sizes && r.sizes) { Object.keys(sh.sizes).forEach(function (k) { if (Number(r.sizes[k]) > 0 && Number(r.sizes[k]) !== Number(sh.sizes[k])) changed = true; }); }
+                    else if (!sh.sizes && sh.price !== null && Number(r.price) > 0 && Number(r.price) !== Number(sh.price)) changed = true;
+                }
+            });
+            localStorage.setItem('spicyMenuCache', JSON.stringify(cache));
+            // ريفريش مرة واحدة كل دقيقة بالكتير (عشان ما يحصلش لوب)
+            const last = Number(sessionStorage.getItem('spicyMenuReload') || 0);
+            if (changed && Date.now() - last > 60000) {
+                sessionStorage.setItem('spicyMenuReload', String(Date.now()));
+                location.reload();
+            }
+        } catch (e) { console.warn('menu refresh:', e); }
+    }
+    refreshMenuFromSupabase();
 </script>
 <script>
     // =========================
