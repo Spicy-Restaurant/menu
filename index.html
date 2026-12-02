@@ -2932,6 +2932,37 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
      ⚙️ السكريبت الرئيسي: السلة (cart) محفوظة في localStorage باسم spicyCart
      updateCart() بتضيف/تشيل صنف، render() بترسم السلة، sendOrder() بتبعت الطلب على واتساب + Google Sheets
      ============================================================ -->
+<!-- ☁️ مكتبة Supabase (قاعدة البيانات) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    // =========================
+    // ⚙️ إعدادات Supabase
+    // حط هنا Project URL و Publishable key بس (من Settings > API Keys)
+    // ⛔ ممنوع تحط هنا secret key ولا service_role ولا باسورد قاعدة البيانات
+    // =========================
+    const SUPABASE_URL = 'https://ogkcneputfugfxnhxelx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_vBXVFlQJDk2CmJneb9GkLw_yt1iDWBs';
+
+    let supabaseClient = null;
+    try {
+        if (window.supabase && SUPABASE_URL.startsWith('https://')) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+    } catch (e) { console.warn('Supabase مش شغال:', e); }
+
+    // بيحفظ الطلب في قاعدة البيانات. لو فشل مابيوقفش الطلب (واتساب والشيت يكملوا عادي)
+    async function saveOrderToSupabase(order) {
+        if (!supabaseClient) return false;
+        try {
+            const { error } = await supabaseClient.from('orders').insert(order); // بدون select عشان الزائر ممنوع يقرا
+            if (error) { console.warn('Supabase error:', error.message); return false; }
+            return true;
+        } catch (e) {
+            console.warn('Supabase error:', e);
+            return false;
+        }
+    }
+</script>
 <script>
     // =========================
     // 1) البيانات والذاكرة
@@ -3545,12 +3576,36 @@ async function sendOrder() {
     }).catch(function () { /* لو النت وقع الطلب لسه بيتبعت واتساب */ });
 
     // ==============================
+    // حفظ الطلب في Supabase (بالتوازي مع الشيت والواتساب)
+    // ==============================
+    const itemsList = Object.keys(cart).map(function (name) {
+        return { name: name, qty: cart[name].qty, price: cart[name].price };
+    });
+    const sbPromise = saveOrderToSupabase({
+        order_number: orderNumber,
+        customer_name: n,
+        customer_phone: cleanPhone,
+        area: areaName,
+        address: a,
+        notes: notes === "" ? null : notes,
+        order_details: itemsText,
+        items: itemsList,
+        food_total: totalFood,
+        delivery_price: deliveryPriceValue,
+        payment_method: paymentMethod
+    });
+
+    // ==============================
     // فتح الواتساب
     // ==============================
 
     const waUrl = `https://wa.me/201013003496?text=${encodeURIComponent(msg)}`;
     const waWin = window.open(waUrl, '_blank');
-    if (!waWin) { window.location.href = waUrl; } // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
+    if (!waWin) {
+        // الصفحة هتتغير، فنستنى حفظ Supabase ثانيتين بالكتير
+        await Promise.race([sbPromise, new Promise(function (r) { setTimeout(r, 2000); })]);
+        window.location.href = waUrl; // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
+    } // لو المتصفح منع النافذة نفتح واتساب في نفس الصفحة
     uiAlert('✅ تم تجهيز طلبك رقم ' + orderNumber + '، ابعت الرسالة على واتساب لتأكيده');
 
     // ==============================
