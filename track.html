@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>تتبع طلبك | Spicy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 🎨 نفس ألوان الموقع: أحمر غامق + دهبي */
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Cairo',Tahoma,Arial,sans-serif; color:#fff; min-height:100vh;
+         background:radial-gradient(circle at top,#3a0c0e 0%,#140303 60%) fixed; display:flex; justify-content:center; padding:24px 16px; }
+  .box { width:100%; max-width:420px; background:rgba(43,9,10,.92); border:1px solid #E3B361; border-radius:26px; padding:28px 22px; text-align:center; box-shadow:0 0 40px rgba(227,179,97,.15); align-self:flex-start; }
+  h1 { margin:0 0 4px; color:#E3B361; font-weight:900; font-size:24px; }
+  .num { font-size:44px; font-weight:900; color:#fff; background:#2B090A; border:1px solid rgba(227,179,97,.4); border-radius:18px; padding:8px; margin:14px 0 6px; letter-spacing:2px; }
+  .sub { color:#F6E6CF; opacity:.75; font-size:13px; }
+  .steps { margin:26px 0 8px; text-align:right; }
+  .step { display:flex; align-items:center; gap:14px; padding:12px 0; position:relative; opacity:.4; }
+  .step:not(:last-child)::after { content:''; position:absolute; right:19px; top:50px; width:2px; height:22px; background:#5a3030; }
+  .dot { width:40px; height:40px; border-radius:50%; background:#3a1a1a; display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+  .step b { font-size:17px; }
+  .step.done { opacity:1; }
+  .step.done .dot { background:#3fa66b; }
+  .step.now { opacity:1; }
+  .step.now .dot { background:linear-gradient(135deg,#f3cf8c,#E3B361); box-shadow:0 0 18px rgba(227,179,97,.7); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.1); } }
+  .msg { color:#ffb3b3; padding:20px 0; }
+  a.back { display:inline-block; margin-top:16px; color:#E3B361; font-weight:700; text-decoration:none; border:1px solid #E3B361; border-radius:12px; padding:10px 18px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🌶️ تتبع طلبك</h1>
+  <div id="content"><div class="sub">جاري التحميل...</div></div>
+  <a class="back" href="./">⬅ رجوع للمنيو</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // =========================
+  // ⚙️ إعدادات Supabase (Project URL + Publishable key بس)
+  // =========================
+  const SUPABASE_URL = 'https://ogkcneputfugfxnhxelx.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vBXVFlQJDk2CmJneb9GkLw_yt1iDWBs';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // كود الطلب: من الرابط (?c=...) أو من آخر طلب اتعمل على الجهاز ده
+  const params = new URLSearchParams(location.search);
+  let code = (params.get('c') || '').toLowerCase();
+  if (!code) { try { code = (JSON.parse(localStorage.getItem('spicyTrack')) || {}).code || ''; } catch (e) {} }
+
+  const STEPS = [
+    ['new', '📥', 'تم استلام طلبك'],
+    ['preparing', '👨‍🍳', 'بنحضّر طلبك'],
+    ['delivered', '🛵', 'الطلب اتسلم، بالهنا والشفا']
+  ];
+  const content = document.getElementById('content');
+
+  function show(row) {
+    content.innerHTML = '';
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = '#' + row.order_number;
+    const s = document.createElement('div'); s.className = 'sub';
+    s.textContent = 'اتعمل ' + new Date(row.created_at).toLocaleString('ar-EG');
+    content.appendChild(n); content.appendChild(s);
+    const wrap = document.createElement('div'); wrap.className = 'steps';
+    const cur = STEPS.findIndex(x => x[0] === row.status);
+    STEPS.forEach((st, i) => {
+      const d = document.createElement('div');
+      // الخطوة الحالية بتنبض، اللي قبلها خضرا، آخر خطوة لما تتسلم تبقى خضرا
+      d.className = 'step ' + (i < cur || (i === cur && row.status === 'delivered') ? 'done' : (i === cur ? 'now' : ''));
+      const dot = document.createElement('div'); dot.className = 'dot'; dot.textContent = (d.className.includes('done') ? '✅' : st[1]);
+      const b = document.createElement('b'); b.textContent = st[2];
+      d.appendChild(dot); d.appendChild(b); wrap.appendChild(d);
+    });
+    content.appendChild(wrap);
+    const note = document.createElement('div'); note.className = 'sub'; note.textContent = 'الصفحة بتتحدث لوحدها';
+    content.appendChild(note);
+  }
+
+  function fail(text) { content.innerHTML = ''; const m = document.createElement('div'); m.className = 'msg'; m.textContent = text; content.appendChild(m); }
+
+  async function check() {
+    if (!code) { fail('مفيش طلب نتتبعه. اعمل طلب من المنيو وهتلاقي زرار التتبع.'); return; }
+    try {
+      // الدالة الآمنة بترجع الحالة بس، ومفيش قراءة مباشرة للجدول
+      const { data, error } = await sb.rpc('track_order', { code: code });
+      if (error) { if (!content.querySelector('.num')) fail('مش قادرين نجيب حالة الطلب دلوقتي، جرب كمان شوية.'); return; }
+      if (!data || !data.length) { fail('الطلب مش موجود. اتأكد من الرابط.'); return; }
+      show(data[0]);
+    } catch (e) { if (!content.querySelector('.num')) fail('مش قادرين نجيب حالة الطلب دلوقتي، جرب كمان شوية.'); }
+  }
+  check();
+  setInterval(check, 15000); // تحديث كل 15 ثانية
+</script>
+</body>
+</html> 

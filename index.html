@@ -943,7 +943,7 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
                 <div class="spicy-group">
                     <div class="spicy-item"><span class="highlight-gold">✨ صلي علي النبي ﷺ</span></div>
                     <div class="spicy-item"><span class="highlight-spicy">🔥 مطعم سبايسي</span> يرحب بكل زبائنه الكرام وبيتمنالكم رحلة طعام ممتعة ومميزة جداً معنا!</div>
-                    <div class="spicy-item">🕒 بنفكركم بمواعيد العمل الرسمية: شغالين يومياً من الساعة <span class="highlight-gold">12 الظهر</span> علشان تلحق الغدا، ومستمرين معاكم لحد الساعة <span class="highlight-gold">5 الفجر</span> علشان جوع نص الليل!</div>
+                    <div class="spicy-item">🕒 بنفكركم بمواعيد العمل الرسمية: شغالين يومياً من الساعة <span class="highlight-gold">9 بالليل</span> علشان تلحق عشا آخر الليل، ومستمرين معاكم لحد الساعة <span class="highlight-gold">5 الفجر</span> علشان جوع نص الليل!</div>
                     <div class="spicy-item">👑 وجبنالكم النهاردة <span class="highlight-spicy">أقوى العروض الحصرية الحارقة</span>.. خصومات حقيقية على الوجبات العائلية والسندوتشات والمكسات اللي ملهاش مثيل وبأسعار على قد الإيد!</div>
                     
                     <div class="spicy-item">💡 <span class="highlight-gold">ازاي تطلب من موقعنا في ثواني؟</span> الموضوع بسيط جداً ومش هياخد منك أي مجهود:</div>
@@ -1018,7 +1018,7 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
         
         <div class="slide-btns" style="display: flex; gap: 15px; justify-content: center;">
             <a href="#menu-start" class="btn-main" style="background: #E3B361; color: #1a0505; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">المنيو</a>
-            <a href="tel:01007148685" class="btn-sub" style="border: 1px solid #fff; color: #fff; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">اطلب الآن</a>
+            <a href="tel:01013003496" class="btn-sub" style="border: 1px solid #fff; color: #fff; padding: 10px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; min-width: 120px;">اطلب الآن</a>
         </div>
     </div>
 
@@ -1091,7 +1091,7 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
 <div class="sp-perks">
   <div class="sp-perk"><div class="e">🚀</div><div><b>توصيل سريع</b><span>لحد باب البيت</span></div></div>
   <div class="sp-perk"><div class="e">🔥</div><div><b>سخن ومقرمش</b><span>بيوصلك طازة</span></div></div>
-  <div class="sp-perk"><div class="e">⏰</div><div><b>شغالين لحد متأخر</b><span>من 12 ظهراً</span></div></div>
+  <div class="sp-perk"><div class="e">⏰</div><div><b>شغالين لحد متأخر</b><span>من 9 مساءً</span></div></div>
   <div class="sp-perk"><div class="e">💬</div><div><b>اطلب واتساب</b><span>في ثواني</span></div></div>
 </div>
 <!-- 🔎 البحث في المنيو (جديد) -->
@@ -2892,7 +2892,7 @@ window.__applyMenu = function (cat, arr) {
         <div class="lux-chips">
           <div class="lux-chip warn">⚠️ ليس لدينا أي فروع أخرى</div>
           <div class="lux-chip">📍 البدرشين - شارع آثار سقارة</div>
-          <div class="lux-chip">⏰ 12 ظهراً - 4 منتصف الليل</div>
+          <div class="lux-chip">⏰ 9 مساءً - 5 فجراً</div>
         </div>
       </div>
 
@@ -3041,6 +3041,29 @@ window.__applyMenu = function (cat, arr) {
         } catch (e) { console.warn('menu refresh:', e); }
     }
     refreshMenuFromSupabase();
+
+    // =========================
+    // 📦 تتبع الطلب
+    // makeTrackCode: كود عشوائي 20 حرف/رقم. showTrackPill: زرار عايم بيفتح صفحة التتبع (24 ساعة بعد الطلب).
+    // =========================
+    function makeTrackCode() {
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        const bytes = new Uint8Array(20);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, function (b) { return chars[b % 36]; }).join('');
+    }
+    function showTrackPill() {
+        try {
+            const t = JSON.parse(localStorage.getItem('spicyTrack'));
+            if (!t || !t.code || Date.now() - t.ts > 24 * 3600 * 1000) return;
+            let a = document.getElementById('track-pill');
+            if (!a) { a = document.createElement('a'); a.id = 'track-pill'; document.body.appendChild(a); }
+            a.href = 'track.html?c=' + t.code;
+            a.textContent = '📦 تتبع طلبك #' + t.orderNumber;
+            a.style.cssText = 'position:fixed;bottom:90px;left:14px;z-index:9998;background:linear-gradient(135deg,#f3cf8c,#E3B361);color:#1a0505;font-weight:800;padding:10px 16px;border-radius:30px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5);font-family:inherit;font-size:14px;';
+        } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', showTrackPill);
 </script>
 <script>
     // =========================
@@ -3660,7 +3683,10 @@ async function sendOrder() {
     const itemsList = Object.keys(cart).map(function (name) {
         return { name: name, qty: cart[name].qty, price: cart[name].price };
     });
+    // 🔑 كود تتبع سري وعشوائي للطلب (بيتولد في المتصفح، وبيتبعت مع الطلب)
+    const trackCode = makeTrackCode();
     const sbPromise = saveOrderToSupabase({
+        track_code: trackCode,
         order_number: orderNumber,
         customer_name: n,
         customer_phone: cleanPhone,
@@ -3672,6 +3698,14 @@ async function sendOrder() {
         food_total: totalFood,
         delivery_price: deliveryPriceValue,
         payment_method: paymentMethod
+    });
+    // لو الطلب اتحفظ فعلاً نفتح زرار التتبع (لو فشل، الطلب يكمل واتساب عادي من غير تتبع)
+    sbPromise.then(function (ok) {
+        if (!ok) return;
+        try {
+            localStorage.setItem('spicyTrack', JSON.stringify({ code: trackCode, orderNumber: orderNumber, ts: Date.now() }));
+            showTrackPill();
+        } catch (e) {}
     });
 
     // ==============================
