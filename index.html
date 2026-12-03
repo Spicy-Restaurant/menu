@@ -498,7 +498,8 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
 #side-cart textarea{min-height:76px;resize:vertical}
 #u-location{color:var(--sp-text)!important}
 #side-cart select option{background:#200a0a;color:#F6E6CF}
-#side-cart button[onclick="sendOrder()"]{background:linear-gradient(135deg,#2ee66f,#18a84a)!important;color:#fff!important;border-radius:16px!important;padding:16px!important;box-shadow:0 10px 26px rgba(37,211,102,.35);font-weight:900!important}
+/* زرار إرسال الطلب: دهبي زي باقي الموقع (كان أخضر واتساب) */
+#side-cart button[onclick="sendOrder()"]{background:linear-gradient(135deg,#E3B361,#c99a45)!important;color:#1a0505!important;border-radius:16px!important;padding:16px!important;box-shadow:0 10px 26px rgba(227,179,97,.35);font-weight:900!important}
 #side-cart button[onclick="getLocation()"]{border-radius:12px!important;min-width:48px;background:var(--sp-gold)!important}
 
 /* ---------- رسائل التنبيه (بدل alert) ---------- */
@@ -2034,7 +2035,7 @@ window.__applyMenu = function (cat, arr) {
 
 
 <!-- ============================================================
-     🧾 السلة الجانبية: الأصناف + ملخص الحساب + بيانات العميل + زرار إرسال الطلب على واتساب
+     🧾 السلة الجانبية: الأصناف + ملخص الحساب + بيانات العميل + زرار إرسال الطلب
      ============================================================ -->
 <div id="side-cart">
 
@@ -2277,8 +2278,8 @@ window.__applyMenu = function (cat, arr) {
         <button
             onclick="sendOrder()"
             style="width:100%; background:var(--gold-clr); color:#1a0505; padding:16px; border:none; border-radius:15px; font-weight:bold; cursor:pointer; font-size:18px;">
-            إرسال واتساب
-            <i class="fab fa-whatsapp"></i>
+            إرسال الطلب
+            <i class="fas fa-paper-plane"></i>
         </button>
 
 
