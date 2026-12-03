@@ -1009,7 +1009,7 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
 <section id="dynamic-slider-container" style="position: relative; width: 100%; overflow: hidden; background: #1a0505;">
     
     <div class="slideshow-box" style="width: 100%; height: auto; aspect-ratio: 16 / 9; position: relative; border-radius: 20px; overflow: hidden; margin: 10px; width: calc(100% - 20px);">
-        <img src="slide1.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 1; transition: 1s;">
+        <img src="slide1.jpg" class="slider-img" alt="" fetchpriority="high" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 1; transition: 1s;">
         <img src="slide2.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
         <img src="slide3.jpg" class="slider-img" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s;">
     </div>
@@ -1577,7 +1577,7 @@ window.__applyMenu = function (cat, arr) {
                     badge = '<span class="new-tag-red">جديد</span>';
                     // ضفت Class للتعديل على الصورة
                     content = `<div class="giant-image-holder" style="width: 100%; height: 90px; margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #ff0000; box-shadow: 0 0 5px rgba(255,0,0,0.5);">
-                                    <img src="${item.image}" alt="${item.name}">
+                                    <img src="${item.image}" alt="${item.name}" loading="lazy">
                                </div>`;
                 } 
                 // حالة وافل عم عماد (النيون الذهبي والمكونات)
@@ -1733,7 +1733,7 @@ window.__applyMenu = function (cat, arr) {
                 badgeHTML = '<span class="new-badge-red">جديد</span>';
                 descHTML = `<p style="font-size: 11px; color: #E3B361; margin-bottom: 8px; font-weight: bold;">${item.desc}</p>`;
                 imageHTML = `<div class="sandwich-img-holder" style="width: 100%; height: 90px; margin-bottom: 10px; border-radius: 12px; overflow: hidden; border: 1px solid #ff0000;">
-                                <img src="${item.image}" alt="${item.name}">
+                                <img src="${item.image}" alt="${item.name}" loading="lazy">
                              </div>`;
             }
 
@@ -3031,7 +3031,18 @@ window.__applyMenu = function (cat, arr) {
      updateCart() بتضيف/تشيل صنف، render() بترسم السلة، sendOrder() بتبعت الطلب على واتساب + Google Sheets
      ============================================================ -->
 <!-- ☁️ مكتبة Supabase (قاعدة البيانات) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ⚡ تحميل مكتبة Supabase في الخلفية من غير ما توقف عرض الصفحة
+// (قبل كده المكتبة كانت بتنزل 223KB والمنيو كله مستنيها - دي كانت سبب البطء)
+var __sbReady = false, __sbWaiters = [];
+function __sbWhenReady(fn) { if (__sbReady) { fn(); } else { __sbWaiters.push(fn); } }
+(function () {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onload = function () { __sbReady = true; __sbWaiters.forEach(function (f) { try { f(); } catch (e) {} }); __sbWaiters = []; };
+    document.head.appendChild(s);
+})();
+</script>
 <script>
     // =========================
     // ⚙️ إعدادات Supabase
@@ -3042,11 +3053,16 @@ window.__applyMenu = function (cat, arr) {
     const SUPABASE_KEY = 'sb_publishable_vBXVFlQJDk2CmJneb9GkLw_yt1iDWBs';
 
     let supabaseClient = null;
-    try {
-        if (window.supabase && SUPABASE_URL.startsWith('https://')) {
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-    } catch (e) { console.warn('Supabase مش شغال:', e); }
+    // ⚡ العميل بيتعمل بعد ما المكتبة تنزل في الخلفية. الصفحة والمنيو بيظهروا فوراً من الكاش/الكود.
+    __sbWhenReady(function () {
+        try {
+            if (window.supabase && SUPABASE_URL.startsWith('https://')) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                refreshMenuFromSupabase();
+                loadSettings();
+            }
+        } catch (e) { console.warn('Supabase مش شغال:', e); }
+    });
 
     // بيحفظ الطلب في قاعدة البيانات. لو فشل مابيوقفش الطلب (واتساب والشيت يكملوا عادي)
     async function saveOrderToSupabase(order) {
@@ -3069,6 +3085,8 @@ window.__applyMenu = function (cat, arr) {
     // =========================
     async function refreshMenuFromSupabase() {
         if (!supabaseClient) return;
+        // هل عند الزائر كاش من زيارة سابقة؟ (لازم نسأل قبل ما نكتب الكاش الجديد تحت)
+        const hadCache = !!localStorage.getItem('spicyMenuCache');
         try {
             // نجيب الأعمدة الجديدة، ولو لسه ماشغلتش SQL الإضافة نرجع للأعمدة القديمة (عشان الأسعار تفضل شغالة)
             let res = await supabaseClient.from('menu_items').select('key,price,sizes,available,name,category,description,image_url,is_custom,sort,display_name');
@@ -3097,13 +3115,15 @@ window.__applyMenu = function (cat, arr) {
             localStorage.setItem('spicyMenuCache', JSON.stringify(cache));
             // ريفريش مرة واحدة كل دقيقة بالكتير (عشان ما يحصلش لوب)
             const last = Number(sessionStorage.getItem('spicyMenuReload') || 0);
-            if (changed && Date.now() - last > 60000) {
+            // أول زيارة خالص (مفيش كاش): ممنوع ريفريش — المنيو المعروض من الكود شغال، والكاش الجديد هيشتغل من الزيارة الجاية.
+            // كده الزائر الجديد مابيحملش الصفحة مرتين ورا بعض.
+            if (changed && hadCache && Date.now() - last > 60000) {
                 sessionStorage.setItem('spicyMenuReload', String(Date.now()));
                 location.reload();
             }
         } catch (e) { console.warn('menu refresh:', e); }
     }
-    refreshMenuFromSupabase();
+    // ⚡ النداء بقى جوه __sbWhenReady فوق (بيشتغل بعد ما المكتبة تنزل)
 
     // 📢 شريط الإعلان (من لوحة الإدارة). بنعرضه بـ textContent، ولو مفيش إعلان بيتشال.
     function showBanner(on, text) {
