@@ -584,6 +584,11 @@ header .nav-container{max-width:1240px!important;padding:10px 16px 6px!important
         <a href="javascript:void(0)" onclick="filterMenu('all'); document.getElementById('side-nav').classList.remove('active'); document.querySelector('.overlay').style.display='none';">
             <i class="fas fa-home"></i> الرئيسية
         </a>
+
+        <!-- 🎁 لينك العروضات: مخفي، بيظهر لوحده لما يكون فيه عروض متاحة -->
+        <a href="javascript:void(0)" id="nav-offers" style="display:none" onclick="filterMenu('offers'); document.getElementById('side-nav').classList.remove('active'); document.querySelector('.overlay').style.display='none';">
+            <i class="fas fa-gift"></i> العروضات
+        </a>
         
       
         
@@ -1117,6 +1122,14 @@ window.__menuShown = {};
 window.__applyMenu = function (cat, arr) {
     let cache = {};
     try { cache = JSON.parse(localStorage.getItem('spicyMenuCache')) || {}; } catch (e) { cache = {}; }
+    // ➕ الأصناف الجديدة اللي اتضافت من لوحة الإدارة: نضيفها لآخر القسم (الاسم محمي من الرموز الخطرة في قاعدة البيانات)
+    Object.keys(cache).map(function (k) { return cache[k] && cache[k].is_custom ? k : null; }).filter(Boolean)
+      .sort(function (a, b) { return (cache[a].sort || 0) - (cache[b].sort || 0); })
+      .forEach(function (k) {
+        const r = cache[k];
+        if (r.category !== cat || r.available === false || !(Number(r.price) > 0) || !/^[a-z]+:c[0-9a-f]{8}$/.test(k)) return;
+        arr.push({ id: k.split(':')[1], name: String(r.name), price: Number(r.price), ing: '', desc: '', isCustom: true });
+      });
     for (let i = arr.length - 1; i >= 0; i--) {
         const it = arr[i];
         const key = cat + ':' + (it.id || it.name);
@@ -1139,8 +1152,48 @@ window.__applyMenu = function (cat, arr) {
         }
         window.__menuShown[key] = shown;
     }
+    // 🔀 ترتيب الأصناف حسب اللي متحدد من لوحة الإدارة (ترتيب ثابت: اللي من غير ترتيب يفضل مكانه)
+    try {
+        const pos = arr.map(function (it, idx) {
+            const r = cache[cat + ':' + (it.id || it.name)];
+            return { it: it, s: (r && r.sort !== null && r.sort !== undefined) ? Number(r.sort) : 1e9, idx: idx };
+        });
+        pos.sort(function (a, b) { return (a.s - b.s) || (a.idx - b.idx); });
+        pos.forEach(function (p, idx) { arr[idx] = p.it; });
+    } catch (e) { /* لو حصل أي خطأ الترتيب الأصلي يفضل */ }
 };
 </script>
+<!-- ============================================================
+     🎁 قسم العروضات: بيتملى من لوحة الإدارة بس (مفيش عروض ثابتة هنا)
+     لو مفيش عروض متاحة، القسم مش بيتكتب أصلاً والموقع يفضل زي ما هو
+     ============================================================ -->
+<script>
+(function () {
+    const offersData = [];
+    __applyMenu('offers', offersData); // يضيف العروض المتاحة من كاش Supabase
+    if (!offersData.length) return;    // مفيش عروض؟ نسيب الموقع زي ما هو
+    let cards = '';
+    offersData.forEach(item => {
+        cards += `
+            <div class="card-item" style="background: #2B090A; border: 1px solid #E3B361; padding: 15px; border-radius: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
+                <h3 style="color: #F6E6CF; margin: 5px 0; font-size: 16px;">${item.name}</h3>
+                <span style="color: #E3B361; font-weight: bold; display: block; margin-bottom: 15px;">${item.price} ج.م</span>
+                <div style="background: rgba(0,0,0,0.5); border-radius: 12px; padding: 8px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(227,179,97,0.2);">
+                    <button onclick="updateCart('${item.name}', ${item.price}, -1)" style="color: #fff; background: none; border: none; width: 30px; font-size: 22px; cursor: pointer;">-</button>
+                    <span id="qty-${item.name}" style="color: #E3B361; font-weight: bold; font-size: 18px;">0</span>
+                    <button onclick="updateCart('${item.name}', ${item.price}, 1)" style="color: #1a0505; background: #E3B361; border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 20px; font-weight: bold; cursor: pointer;">+</button>
+                </div>
+            </div>`;
+    });
+    document.write(`
+<section id="offers" class="menu-section" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
+    <h2 class="section-title" style="color: #E3B361; text-align: center; font-size: 32px; margin-bottom: 40px; border-bottom: 2px solid #E3B361; display: inline-block; padding-bottom: 10px; width: 100%;">🎁 العروضات</h2>
+    <div class="menu-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto;">${cards}
+    </div>
+</section>`);
+})();
+</script>
+
 <section id="pizza" class="menu-section pizza" style="display: none; direction: rtl; text-align: right; padding: 20px 10px 40px; background-color: #1a0505;">
 
     <h2 class="section-header" style="text-align: center; color: #E3B361; margin-bottom: 30px; font-size: 28px; font-family: 'Segoe UI', Tahoma, sans-serif;">
@@ -3017,12 +3070,16 @@ window.__applyMenu = function (cat, arr) {
     async function refreshMenuFromSupabase() {
         if (!supabaseClient) return;
         try {
-            const { data, error } = await supabaseClient.from('menu_items').select('key,price,sizes,available');
+            // نجيب الأعمدة الجديدة، ولو لسه ماشغلتش SQL الإضافة نرجع للأعمدة القديمة (عشان الأسعار تفضل شغالة)
+            let res = await supabaseClient.from('menu_items').select('key,price,sizes,available,name,category,description,image_url,is_custom,sort,display_name');
+            if (res.error) res = await supabaseClient.from('menu_items').select('key,price,sizes,available,name,category,description,image_url,is_custom,sort');
+            if (res.error) res = await supabaseClient.from('menu_items').select('key,price,sizes,available');
+            const { data, error } = res;
             if (error || !data || !data.length) return;
             const cache = {};
             let changed = false;
             data.forEach(function (r) {
-                cache[r.key] = { price: r.price, sizes: r.sizes, available: r.available };
+                cache[r.key] = { price: r.price, sizes: r.sizes, available: r.available, name: r.name, category: r.category, description: r.description, image_url: r.image_url, is_custom: r.is_custom, sort: r.sort, display_name: r.display_name };
                 const sh = window.__menuShown && window.__menuShown[r.key];
                 if (!sh) return;
                 if (sh.available !== (r.available !== false)) changed = true;
@@ -3031,6 +3088,12 @@ window.__applyMenu = function (cat, arr) {
                     else if (!sh.sizes && sh.price !== null && Number(r.price) > 0 && Number(r.price) !== Number(sh.price)) changed = true;
                 }
             });
+            // بصمة الأصناف الجديدة: لو اتغيرت (إضافة/مسح/تعديل) نعمل ريفريش
+            const customSig = JSON.stringify(data
+                .map(function (r) { return [r.key, r.display_name || '', r.is_custom ? r.name : '', r.is_custom ? Number(r.price) : 0, r.available, r.description || '', r.image_url || '', r.sort]; })
+                .sort());
+            if (customSig !== (localStorage.getItem('spicyCustomSig') || '[]')) changed = true;
+            localStorage.setItem('spicyCustomSig', customSig);
             localStorage.setItem('spicyMenuCache', JSON.stringify(cache));
             // ريفريش مرة واحدة كل دقيقة بالكتير (عشان ما يحصلش لوب)
             const last = Number(sessionStorage.getItem('spicyMenuReload') || 0);
@@ -3041,6 +3104,68 @@ window.__applyMenu = function (cat, arr) {
         } catch (e) { console.warn('menu refresh:', e); }
     }
     refreshMenuFromSupabase();
+
+    // 📢 شريط الإعلان (من لوحة الإدارة). بنعرضه بـ textContent، ولو مفيش إعلان بيتشال.
+    function showBanner(on, text) {
+        let b = document.getElementById('spicyBanner');
+        if (!on || !text) { if (b) b.remove(); return; }
+        if (!b) {
+            b = document.createElement('div'); b.id = 'spicyBanner';
+            b.style.cssText = 'background:#E3B361;color:#1a0505;text-align:center;padding:10px 12px;font-weight:bold;font-size:15px;direction:rtl;position:relative;z-index:99999;';
+            document.body.insertBefore(b, document.body.firstChild);
+        }
+        b.textContent = text;
+    }
+    function loadSettings() {
+        try { const c = JSON.parse(localStorage.getItem('spicySettings')) || {}; showBanner(c.banner_on === '1', c.banner_text); } catch (e) {}
+        if (!supabaseClient) return;
+        supabaseClient.from('app_settings').select('key,value').then(function (res) {
+            if (res.error || !res.data) return;
+            const c = {}; res.data.forEach(function (r) { c[r.key] = r.value; });
+            localStorage.setItem('spicySettings', JSON.stringify(c));
+            showBanner(c.banner_on === '1', c.banner_text);
+        }, function () {});
+    }
+    document.addEventListener('DOMContentLoaded', loadSettings);
+
+    // 🖼️ بعد ما الكروت تتعمل: نضيف الصورة والوصف للأصناف الجديدة (بـ textContent عشان الأمان)
+    function decorateCustomItems() {
+        try {
+            const cache = JSON.parse(localStorage.getItem('spicyMenuCache')) || {};
+            const imgBase = SUPABASE_URL + '/storage/v1/object/public/menu-images/';
+            Object.keys(cache).forEach(function (k) {
+                const r = cache[k];
+                if (!r || r.available === false || !(r.is_custom || r.display_name || r.description || r.image_url)) return;
+                const sec = document.getElementById(r.category);
+                if (!sec) return;
+                const cards = sec.querySelectorAll('.card-item');
+                for (let i = 0; i < cards.length; i++) {
+                    const c = cards[i], h = c.querySelector('h3');
+                    if (!h || c.dataset.decorated) continue;
+                    // الاسم الأصلي هو أول نص جوه العنوان
+                    let tn = null; for (let n = h.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 && n.data.trim()) { tn = n; break; } }
+                    if (!tn || tn.data.trim() !== r.name) continue;
+                    if (r.display_name) tn.data = r.display_name;
+                    c.dataset.decorated = '1';
+                    let anchor = h;
+                    if (r.image_url && String(r.image_url).indexOf(imgBase) === 0) {
+                        const img = document.createElement('img');
+                        img.src = r.image_url; img.alt = r.name; img.loading = 'lazy';
+                        img.style.cssText = 'width:100%;height:110px;object-fit:cover;border-radius:12px;margin:6px 0;';
+                        anchor.insertAdjacentElement('afterend', img); anchor = img;
+                    }
+                    if (r.description) {
+                        const p = document.createElement('p');
+                        p.textContent = r.description;
+                        p.style.cssText = 'font-size:12px;color:#bbb;line-height:1.5;margin:4px 0 8px;text-align:center;';
+                        anchor.insertAdjacentElement('afterend', p);
+                    }
+                    break;
+                }
+            });
+        } catch (e) { /* أي مشكلة: الصنف يظهر من غير صورة */ }
+    }
+    document.addEventListener('DOMContentLoaded', decorateCustomItems);
 
     // =========================
     // 📦 تتبع الطلب
@@ -3847,10 +3972,19 @@ async function sendOrder() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeAll(); });
 
   /* ---------- 3) شريط الأقسام (شيبس) ---------- */
-  const cats = [
-    ['all', '🔥', 'الكل'], ['crepes', '🌯', 'كريبات'], ['pizza', '🍕', 'بيتزا'],
-    ['waffles', '🧇', 'وافل'], ['sandwiches', '🥪', 'سندوتشات'], ['drinks', '🍟', 'مقبلات وإضافات']
-  ];
+  const cats = [['all', '🔥', 'الكل']];
+  // 🎁 شيب العروضات + لينك القايمة الجانبية: بيظهروا بس لو فيه عرض متاح في الكاش
+  try {
+    const oc = JSON.parse(localStorage.getItem('spicyMenuCache')) || {};
+    const hasOffers = Object.keys(oc).some(k => oc[k] && oc[k].is_custom && oc[k].category === 'offers' && oc[k].available !== false && Number(oc[k].price) > 0);
+    if (hasOffers) {
+      cats.push(['offers', '🎁', 'عروضات']);
+      const navOff = $('#nav-offers');
+      if (navOff) navOff.style.display = '';
+    }
+  } catch (e) {}
+  cats.push(['crepes', '🌯', 'كريبات'], ['pizza', '🍕', 'بيتزا'],
+    ['waffles', '🧇', 'وافل'], ['sandwiches', '🥪', 'سندوتشات'], ['drinks', '🍟', 'مقبلات وإضافات']);
   const chips = document.createElement('nav');
   chips.className = 'sp-chips';
   chips.setAttribute('aria-label', 'الأقسام');

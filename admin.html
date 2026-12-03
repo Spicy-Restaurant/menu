@@ -69,7 +69,7 @@
   const SUPABASE_KEY = 'sb_publishable_vBXVFlQJDk2CmJneb9GkLw_yt1iDWBs';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const CAT_AR = { crepes:'🌯 كريبات', pizza:'🍕 بيتزا', waffles:'🧇 وافل', sandwiches:'🥪 سندوتشات', drinks:'🍟 مقبلات وإضافات' };
+  const CAT_AR = { offers:'🎁 العروضات', crepes:'🌯 كريبات', pizza:'🍕 بيتزا', waffles:'🧇 وافل', sandwiches:'🥪 سندوتشات', drinks:'🍟 مقبلات وإضافات' };
   let items = [];       // كل الأصناف
   let cat = 'crepes';   // القسم الحالي
 
@@ -109,11 +109,118 @@
       b.onclick = () => { cat = k; document.getElementById('search').value = ''; render(); };
       tabs.appendChild(b);
     });
+    // ➕ تبويب إضافة صنف جديد
+    const nb = document.createElement('button');
+    nb.textContent = '➕ صنف جديد';
+    nb.style.cssText = 'background:#E3B361;color:#1a0505;';
+    if (cat === '__new') nb.className = 'on';
+    nb.onclick = () => { cat = '__new'; document.getElementById('search').value = ''; render(); };
+    tabs.appendChild(nb);
+    const sb2 = document.createElement('button'); sb2.textContent = '⚙️ إعدادات';
+    if (cat === '__set') sb2.className = 'on';
+    sb2.onclick = () => { cat = '__set'; document.getElementById('search').value = ''; render(); };
+    tabs.appendChild(sb2);
+    if (cat === '__set') { renderSettings(); return; }
+    if (cat === '__new') { renderAddForm(); return; }
     const q = document.getElementById('search').value.trim();
     const list = document.getElementById('list');
     list.innerHTML = '';
     // لو فيه بحث نبحث في كل الأقسام، غير كده القسم الحالي بس
     items.filter(i => q ? i.name.includes(q) : i.category === cat).forEach(i => list.appendChild(card(i)));
+  }
+
+  // ---------- ➕ نموذج إضافة صنف جديد ----------
+  function newKey(category) {
+    // كود الصنف الجديد: c + 8 حروف/أرقام عشوائية
+    const b = new Uint8Array(4); crypto.getRandomValues(b);
+    return category + ':c' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  }
+  // بيصغّر الصورة (أقصى 800 بكسل) ويحولها JPEG عشان تبقى خفيفة
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(); const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, 800 / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(b => { URL.revokeObjectURL(url); b ? resolve(b) : reject(new Error('img')); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = () => reject(new Error('img')); img.src = url;
+    });
+  }
+  function renderAddForm() {
+    const list = document.getElementById('list'); list.innerHTML = '';
+    const c = document.createElement('div'); c.className = 'item';
+    const mk = (label, node) => { const l = document.createElement('label'); l.className = 'sw'; l.style.cssText = 'display:block;margin-top:10px'; l.appendChild(document.createTextNode(label)); node.style.cssText = 'display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #666;background:#111;color:#fff;font-size:16px;font-family:inherit'; l.appendChild(node); c.appendChild(l); return node; };
+    const catSel = document.createElement('select'); Object.keys(CAT_AR).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = CAT_AR[k]; catSel.appendChild(o); });
+    const name = document.createElement('input'); name.type = 'text'; name.maxLength = 80;
+    const price = document.createElement('input'); price.type = 'number'; price.min = '1'; price.step = '1';
+    const desc = document.createElement('input'); desc.type = 'text'; desc.maxLength = 300;
+    const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*';
+    mk('القسم', catSel); mk('اسم الصنف (من غير رموز زي < > & " \' )', name); mk('السعر (جنيه)', price); mk('وصف (اختياري)', desc); mk('صورة (اختياري)', file);
+    const save = document.createElement('button'); save.className = 'gold'; save.style.cssText = 'margin-top:14px;width:100%'; save.textContent = 'إضافة الصنف للمنيو';
+    save.onclick = async () => {
+      const n = name.value.trim(); const p = Number(price.value);
+      if (!n || /[<>&"'`\\]/.test(n)) { toast('اكتب اسم من غير رموز زي < > & " \''); return; }
+      if (!(p > 0 && p < 10000)) { toast('اكتب سعر صح (رقم أكبر من صفر)'); return; }
+      save.disabled = true; save.textContent = 'جاري الحفظ...';
+      try {
+        const key = newKey(catSel.value); let image_url = null;
+        if (file.files[0]) {
+          const blob = await shrinkImage(file.files[0]);
+          const path = key.replace(':', '-') + '.jpg';
+          const up = await sb.storage.from('menu-images').upload(path, blob, { contentType: 'image/jpeg' });
+          if (up.error) throw up.error;
+          image_url = sb.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
+        }
+        const sort = items.filter(x => x.category === catSel.value).reduce((m, x) => Math.max(m, x.sort || 0), 0) + 1;
+        const { error } = await sb.from('menu_items').insert({ key, category: catSel.value, name: n, price: p, description: desc.value.trim() || null, image_url, is_custom: true, sort });
+        if (error) throw error;
+        toast('✅ الصنف اتضاف، هيظهر في الموقع خلال ثواني');
+        cat = catSel.value; await load();
+      } catch (e) { console.warn(e); toast('حصلت مشكلة، اتأكد إنك شغلت menu-add.sql'); }
+      save.disabled = false; save.textContent = 'إضافة الصنف للمنيو';
+    };
+    c.appendChild(save); list.appendChild(c);
+  }
+
+// ---------- 🔀 تحريك صنف فوق/تحت جوه قسمه ----------
+  async function moveItem(i, dir) {
+    const list = items.filter(x => x.category === i.category).sort((x, y) => (x.sort - y.sort));
+    const idx = list.findIndex(x => x.key === i.key), j = idx + dir;
+    if (j < 0 || j >= list.length) return;
+    // نرتب الأرقام 1..n الأول لو فيه تكرار، وبعدين نبدل
+    const order = list.slice(); const t = order[idx]; order[idx] = order[j]; order[j] = t;
+    const changes = [];
+    order.forEach((x, k) => { if (x.sort !== k + 1) changes.push([x, k + 1]); });
+    for (const [x, n] of changes) {
+      const { error } = await sb.from('menu_items').update({ sort: n }).eq('key', x.key);
+      if (error) { toast('حصلت مشكلة في الترتيب'); await load(); return; }
+      x.sort = n;
+    }
+    items.sort((x, y) => x.sort - y.sort); toast('✅ اتحرك'); render();
+  }
+
+  // ---------- ⚙️ الإعدادات (شريط الإعلان) ----------
+  async function renderSettings() {
+    const list = document.getElementById('list'); list.innerHTML = '';
+    const c = document.createElement('div'); c.className = 'item';
+    const { data } = await sb.from('app_settings').select('key,value');
+    const st = {}; (data || []).forEach(r => { st[r.key] = r.value; });
+    const h = document.createElement('div'); h.className = 'name'; h.textContent = '📢 شريط الإعلان (بيظهر فوق الموقع)'; c.appendChild(h);
+    const txt = document.createElement('input'); txt.type = 'text'; txt.maxLength = 200; txt.value = st.banner_text || '';
+    txt.style.cssText = 'display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #666;background:#111;color:#fff;font-size:16px;font-family:inherit';
+    c.appendChild(txt);
+    const sw = document.createElement('label'); sw.className = 'sw'; sw.style.marginTop = '10px';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = st.banner_on === '1';
+    sw.appendChild(cb); sw.appendChild(document.createTextNode(' شغّل الشريط')); c.appendChild(sw);
+    const sv = document.createElement('button'); sv.className = 'gold'; sv.style.cssText = 'margin-top:12px;width:100%'; sv.textContent = 'حفظ';
+    sv.onclick = async () => {
+      const rows = [{ key: 'banner_text', value: txt.value.trim().slice(0, 200) }, { key: 'banner_on', value: cb.checked ? '1' : '0' }];
+      const { error } = await sb.from('app_settings').upsert(rows);
+      toast(error ? 'حصلت مشكلة، اتأكد إنك شغلت menu-pack.sql' : '✅ اتحفظ، هيظهر في الموقع خلال ثواني');
+    };
+    c.appendChild(sv); list.appendChild(c);
   }
 
   function card(i) {
@@ -157,6 +264,63 @@
     };
     line.appendChild(save);
     c.appendChild(line);
+    // ---- تعديل الاسم/الوصف/الصورة + الترتيب + المسح (للأصناف كلها) ----
+    const tag = document.createElement('div'); tag.style.cssText = 'margin-top:8px;font-size:12px;color:#E3B361';
+    tag.textContent = (i.is_custom ? '🆕 صنف جديد' : '') + (i.display_name ? ' | بيظهر في الموقع باسم: ' + i.display_name : '') + (i.description ? ' | ' + i.description : '') + (i.image_url ? ' | 🖼️ فيه صورة' : '');
+    if (tag.textContent) c.appendChild(tag);
+    const ln = document.createElement('div'); ln.className = 'line';
+    const ed = document.createElement('button'); ed.className = 'ghost'; ed.textContent = 'تعديل الاسم/الوصف';
+    ed.onclick = async () => {
+      const n = prompt(i.is_custom ? 'اسم الصنف:' : 'الاسم اللي يظهر في الموقع (سيبه فاضي لو عايز الاسم الأصلي):', i.is_custom ? i.name : (i.display_name || ''));
+      if (n === null) return;
+      const d = prompt('الوصف (اختياري):', i.description || ''); if (d === null) return;
+      const nn = n.trim(); if ((i.is_custom && !nn) || /[<>&"'`\\]/.test(nn)) { toast('الاسم فيه رموز ممنوعة أو فاضي'); return; }
+      const upd = i.is_custom ? { name: nn, description: d.trim() || null } : { display_name: nn || null, description: d.trim() || null };
+      const { error } = await sb.from('menu_items').update(upd).eq('key', i.key);
+      if (error) { toast('حصلت مشكلة، اتأكد إنك شغلت menu-pack.sql'); return; }
+      Object.assign(i, upd); toast('✅ اتعدل'); render();
+    };
+    const im = document.createElement('button'); im.className = 'ghost'; im.textContent = 'تغيير الصورة';
+    im.onclick = () => {
+      const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+      f.onchange = async () => {
+        if (!f.files[0]) return;
+        try {
+          toast('جاري رفع الصورة...');
+          const blob = await shrinkImage(f.files[0]);
+          const path = i.key.replace(':', '-') + '-' + Date.now() + '.jpg';
+          const up = await sb.storage.from('menu-images').upload(path, blob, { contentType: 'image/jpeg' });
+          if (up.error) throw up.error;
+          const url = sb.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
+          const { error } = await sb.from('menu_items').update({ image_url: url }).eq('key', i.key);
+          if (error) throw error;
+          i.image_url = url; toast('✅ الصورة اتغيرت'); render();
+        } catch (e) { console.warn(e); toast('الصورة ماترفعتش'); }
+      };
+      f.click();
+    };
+    ln.appendChild(ed); ln.appendChild(im);
+    if (i.image_url) {
+      const ri = document.createElement('button'); ri.className = 'ghost'; ri.textContent = 'شيل الصورة';
+      ri.onclick = async () => { const { error } = await sb.from('menu_items').update({ image_url: null }).eq('key', i.key); if (error) { toast('حصلت مشكلة'); return; } i.image_url = null; toast('اتشالت'); render(); };
+      ln.appendChild(ri);
+    }
+    // ترتيب: فوق / تحت
+    ['▲', '▼'].forEach((ar, dir) => {
+      const mv = document.createElement('button'); mv.className = 'ghost'; mv.textContent = ar;
+      mv.onclick = () => moveItem(i, dir === 0 ? -1 : 1);
+      ln.appendChild(mv);
+    });
+    if (i.is_custom) {
+      const rm = document.createElement('button'); rm.className = 'ghost'; rm.style.color = '#ff8a8a'; rm.textContent = 'مسح الصنف';
+      rm.onclick = async () => {
+        if (!confirm('تمسح الصنف ده نهائياً؟ (' + i.name + ')')) return;
+        const { error } = await sb.from('menu_items').delete().eq('key', i.key);
+        if (error) { toast('حصلت مشكلة'); return; } toast('اتمسح'); await load();
+      };
+      ln.appendChild(rm);
+    }
+    c.appendChild(ln);
     return c;
   }
 
